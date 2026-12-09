@@ -201,6 +201,7 @@ namespace IssaPlugin.Items
                 ElectromagnetShieldHitBlockType.FullyBlocked,
                 msg.ItemUseId,
                 false,
+                ProjectileReflectionData.NotReflected,
                 true,
                 out _,
                 out _

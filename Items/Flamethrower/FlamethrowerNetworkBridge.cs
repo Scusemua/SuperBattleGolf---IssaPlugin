@@ -214,9 +214,10 @@ namespace IssaPlugin.Items
                 electromagnetShieldHitBlockType: ElectromagnetShieldHitBlockType.FullyBlocked,
                 itemUseId: default,
                 fromSpecialState: false,
+                projectileReflectionData: ProjectileReflectionData.NotReflected,
                 canFallbackToUnground: true,
-                blockedByTeamProtection: out _,
-                isNewKnockout: out _
+                isNewKnockout: out _,
+                blockedByTeamProtection: out _
             );
         }
 

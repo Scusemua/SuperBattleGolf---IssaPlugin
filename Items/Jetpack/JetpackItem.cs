@@ -93,7 +93,7 @@ namespace IssaPlugin.Items
             if (!fromJump)
             {
                 // Normal mode: also trigger a jump for the initial liftoff.
-                inventory.PlayerInfo.Movement.TryTriggerJump();
+                inventory.PlayerInfo.Movement.TryTriggerJump(true);
             }
 
             if (_isFlying)

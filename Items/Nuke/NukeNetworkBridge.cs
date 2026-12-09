@@ -240,6 +240,7 @@ namespace IssaPlugin.Items
                 ElectromagnetShieldHitBlockType.FullyBlocked, // does not ignore electromagnetic shield
                 msg.ItemUseId,
                 false, // fromSpecialState
+                ProjectileReflectionData.NotReflected,
                 true, // canFallbackToUnground
                 out _,
                 out _
