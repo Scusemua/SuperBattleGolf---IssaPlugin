@@ -84,6 +84,7 @@ namespace IssaPlugin
         public const int PoolBehind125 = 3;
         public const int PoolBehind200 = 4;
         public const int PoolMobility = 5;
+        public const int PoolJump = 6;
 
         private static readonly (int pool, string suffix)[] PoolSuffixes =
         {
@@ -93,6 +94,7 @@ namespace IssaPlugin
             (PoolBehind200, "Behind200"),
             (PoolAhead, "Ahead"),
             (PoolMobility, "Mobility"),
+            (PoolJump, "Jump"),
         };
 
         private readonly Dictionary<

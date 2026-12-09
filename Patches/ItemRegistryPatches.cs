@@ -84,33 +84,40 @@ namespace IssaPlugin.Patches
             AccessTools.Field(typeof(ItemPool), "spawnChances");
         private static readonly FieldInfo TotalWeightField =
             AccessTools.Field(typeof(ItemPool), "totalSpawnChanceWeight");
+        private static readonly FieldInfo JumpSpawnerField =
+            AccessTools.Field(typeof(MatchSetupRules), "jumpItemSpawnerSettings");
 
         static void Postfix(ItemSpawnerSettings __instance)
         {
-            // Distinguish the regular spawner (pools 0-4) from the mobility spawner
-            // (pool 5) by the presence of AheadOfBallItemPool. This is a stable
-            // ScriptableObject inspector reference and requires no runtime reflection
-            // on MatchSetupRules.
-            bool isMobility = __instance.AheadOfBallItemPool == null;
-
-            if (isMobility)
+            if (__instance.AheadOfBallItemPool != null)
             {
-                // Pool 5 — mobility item boxes
-                if (__instance.ItemPools.Count > 0)
-                    InjectPool(__instance.ItemPools[0].pool, GlobalConfig.PoolMobility);
-            }
-            else
-            {
-                // Pool 0 — ahead of own ball
+                // Regular spawner — pools 0-4
                 InjectPool(__instance.AheadOfBallItemPool, GlobalConfig.PoolAhead);
-
-                // Pools 1-4 — distance-based (local index i → game index i+1)
                 for (int i = 0; i < __instance.ItemPools.Count; i++)
                     InjectPool(__instance.ItemPools[i].pool, i + 1);
+
+                IssaPluginPlugin.Log.LogInfo("[ItemPool] Custom items injected into regular spawner.");
+                return;
             }
 
+            // No AheadOfBallItemPool → mobility or jump spawner.
+            // Compare against the jump field on the singleton to tell them apart.
+            bool isJump = false;
+            if (JumpSpawnerField != null
+                && SingletonNetworkBehaviour<MatchSetupRules>.HasInstance)
+            {
+                var jumpSettings = JumpSpawnerField.GetValue(
+                    SingletonNetworkBehaviour<MatchSetupRules>.Instance
+                ) as ItemSpawnerSettings;
+                isJump = ReferenceEquals(__instance, jumpSettings);
+            }
+
+            int poolIndex = isJump ? GlobalConfig.PoolJump : GlobalConfig.PoolMobility;
+            if (__instance.ItemPools.Count > 0)
+                InjectPool(__instance.ItemPools[0].pool, poolIndex);
+
             IssaPluginPlugin.Log.LogInfo(
-                $"[ItemPool] Custom items injected into {(isMobility ? "mobility" : "regular")} spawner."
+                $"[ItemPool] Custom items injected into {(isJump ? "jump" : "mobility")} spawner."
             );
         }
 
