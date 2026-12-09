@@ -288,7 +288,7 @@ namespace IssaPlugin.Items
                 hittable.transform.InverseTransformPoint(barrelEnd),
                 impact.Distance,
                 inventory,
-                false,
+                ProjectileReflectionData.NotReflected,
                 false,
                 false,
                 NetworkTime.time,

@@ -1,4 +1,4 @@
-version=1
+version=2.3
 
 # This file caches language service data to improve the performance of C# Dev Kit.
 # It is not intended for manual editing. It can safely be deleted and will be
@@ -8,23 +8,27 @@ version=1
 #   "dotnet.projectsystem.cacheInProjectFolder": true
 
 [project]
+project=IssaPlugin.csproj
 language=C#
 primary
 lastDtbSucceeded
 
 [properties]
 AssemblyName=IssaPlugin
-CommandLineArgsForDesignTimeEvaluation=-langversion:latest -define:TRACE
-CompilerGeneratedFilesOutputPath=
+BaseIntermediateOutputPath=obj/
+BaseOutputPath=bin/
+DebugSymbols=true
+HotReloadBrowserToolsEnabled=false
+IntermediateOutputPath=obj/Debug/netstandard2.1/
 MaxSupportedLangVersion=8.0
+Optimize=False
+OutputType=Library
 ProjectAssetsFile=<PATH>obj/project.assets.json
 RootNamespace=IssaPlugin
-RunAnalyzers=
-RunAnalyzersDuringLiveAnalysis=
-SolutionPath=<PATH>IssaPlugin.sln
+TargetFramework=netstandard2.1
 TargetFrameworkIdentifier=.NETStandard
+TargetFrameworkVersion=v2.1
 TargetPath=<PATH>bin/Debug/netstandard2.1/IssaPlugin.dll
-TargetRefPath=
 TemporaryDependencyNodeTargetIdentifier=netstandard2.1
 
 [commandLineArguments]
@@ -41,7 +45,7 @@ TemporaryDependencyNodeTargetIdentifier=netstandard2.1
 /debug:portable
 /filealign:512
 /optimize-
-/out:obj\Debug\netstandard2.1\IssaPlugin.dll
+/out:obj/Debug/netstandard2.1/IssaPlugin.dll
 /target:library
 /warnaserror-
 /utf8output
@@ -51,31 +55,42 @@ TemporaryDependencyNodeTargetIdentifier=netstandard2.1
 
 [sourceFiles]
 Config/
+ AA12Config.cs
+ AC130AutonomousConfig.cs
  AC130Config.cs
  AK47Config.cs
  BaseballBatConfig.cs
  BearConfig.cs
  BlackHoleGrenadeConfig.cs
+ CannonConfig.cs
  DonutConfig.cs
  DroneSwarmConfig.cs
+ EvilGloveConfig.cs
  ExplosiveGolfBallsConfig.cs
  FlamethrowerConfig.cs
  FreezeConfig.cs
  GlobalConfig.cs
+ GloveConfig.cs
+ GolfCartLauncherConfig.cs
+ GrapplingHookConfig.cs
  GravityGunConfig.cs
  HarrierConfig.cs
  HunterDroneConfig.cs
  JavelinConfig.cs
  JetpackConfig.cs
  LowGravityConfig.cs
+ MinigunConfig.cs
  ModConfig.cs
  MoonConfig.cs
+ NightConfig.cs
  NukeConfig.cs
+ OrbBomberConfig.cs
  PlaceableWallConfig.cs
  PoisonJarConfig.cs
  PositionSwapConfig.cs
  PredatorMissileConfig.cs
  RedBullConfig.cs
+ Remington870Config.cs
  RocketTetherConfig.cs
  RocketTetherGrenadeConfig.cs
  ShapeShifterConfig.cs
@@ -84,29 +99,47 @@ Config/
  StealthBomberConfig.cs
  StickyGrenadeConfig.cs
  SuperDonutConfig.cs
+ SuperJumboBurgerConfig.cs
  SuperShapeShifterConfig.cs
  TeleporterConfig.cs
  UfoAbductionConfig.cs
  WindStormConfig.cs
-Items/AC130/
- AC130ClientHandlers.cs
- AC130ClientSetup.cs
- AC130FlyBehavior.cs
- AC130GunshipCamera.cs
- AC130GunshipMarker.cs
- AC130Helpers.cs
- AC130HitReceiver.cs
- AC130Item.cs
- AC130ItemDefinition.cs
- AC130MaydayBehavior.cs
- AC130Messages.cs
- AC130NetworkBridge.cs
- AC130Session.cs
-Items/AK47/
- AK47Item.cs
- AK47ItemDefinition.cs
+Integrations/
+ ItemSpawner/
+  ItemSpawnerIntegration.cs
+  SpawnerItemCatalog.cs
+  SpawnerPlayerRoster.cs
+  SpawnerWindow.cs
+ ModConfig/
+  ConfigControlsFactory.cs
+  ConfigPageEnhancer.cs
+  ConfigSectionCatalog.cs
+  ModConfigIntegration.cs
+  ModConfigPagePatch.cs
 Items/
- AssetLoader.cs
+ AA12/
+  AA12Item.cs
+  AA12ItemDefinition.cs
+ AC130/
+  AC130AimAssist.cs
+  AC130AutonomousLogic.cs
+  AC130ClientHandlers.cs
+  AC130ClientSetup.cs
+  AC130FlyBehavior.cs
+  AC130GunshipCamera.cs
+  AC130GunshipMarker.cs
+  AC130Helpers.cs
+  AC130HitReceiver.cs
+  AC130Item.cs
+  AC130ItemDefinition.cs
+  AC130MaydayBehavior.cs
+  AC130Messages.cs
+  AC130NetworkBridge.cs
+  AC130RocketSpeed.cs
+  AC130Session.cs
+ AK47/
+  AK47Item.cs
+  AK47ItemDefinition.cs
  BaseballBat/BatItemDefinition.cs
  Bear/
   BearAIState.cs
@@ -126,10 +159,14 @@ Items/
   BlackHoleGrenadeItemDefinition.cs
   BlackHoleGrenadeMessages.cs
   BlackHoleGrenadeNetworkBridge.cs
- CustomHittable.cs
- CustomItemDefinition.cs
- CustomSpawnedRocket.cs
- DebugDummies.cs
+ Cannon/
+  BowlingBallBehavior.cs
+  BowlingBallClientSetup.cs
+  CannonItem.cs
+  CannonItemDefinition.cs
+  CannonMessages.cs
+  CannonNetworkBridge.cs
+  LaunchedBowlingBallDespawner.cs
  Donut/
   DonutClientSetup.cs
   DonutCrashBehaviour.cs
@@ -144,15 +181,16 @@ Items/
   DroneMessages.cs
   DroneSwarmItemDefinition.cs
   DroneSwarmNetworkBridge.cs
- DroppedCustomItem.cs
- DroppedItemPickupMessage.cs
- ExplosionScaler.cs
  ExplosiveGolfBalls/
   ExplosiveGolfBallsBehaviour.cs
   ExplosiveGolfBallsItem.cs
   ExplosiveGolfBallsItemDefinition.cs
   ExplosiveGolfBallsMessages.cs
   ExplosiveGolfBallsNetworkBridge.cs
+ Firearm/
+  Firearm.cs
+  FirearmKnockback.cs
+  ShotgunTracer.cs
  Flamethrower/
   FlamethrowerHitDetector.cs
   FlamethrowerItem.cs
@@ -164,7 +202,29 @@ Items/
   FreezeItemDefinition.cs
   FreezeMessages.cs
   FreezeNetworkBridge.cs
- GlobalSessionLock.cs
+ Glove/
+  EvilGloveItemDefinition.cs
+  GloveItemDefinition.cs
+  GloveMessages.cs
+  GloveNetworkBridge.cs
+  GloveThrowMath.cs
+  GloveTrajectoryPreview.cs
+  GolfBallAimTargeting.cs
+  PlayerBallResolver.cs
+ GolfCartLauncher/
+  GolfCartLauncherItem.cs
+  GolfCartLauncherItemDefinition.cs
+  GolfCartLauncherMessages.cs
+  GolfCartLauncherNetworkBridge.cs
+  LaunchedGolfCartDespawner.cs
+  LaunchedGolfCartSettler.cs
+ GrapplingHook/
+  GrapplingHookAimMarker.cs
+  GrapplingHookItem.cs
+  GrapplingHookItemDefinition.cs
+  GrapplingHookMessages.cs
+  GrapplingHookNetworkBridge.cs
+  GrapplingHookSession.cs
  GravityGun/
   GravityGunItem.cs
   GravityGunItemDefinition.cs
@@ -185,10 +245,7 @@ Items/
   HunterDroneItemDefinition.cs
   HunterDroneMessages.cs
   HunterDroneNetworkBridge.cs
- IHoleCleanable.cs
- ItemHelper.cs
- ItemMessages.cs
- ItemRegistry.cs
+  HunterDroneTargeting.cs
  Javelin/
   JavelinItem.cs
   JavelinItemDefinition.cs
@@ -208,19 +265,34 @@ Items/
   LowGravityItemDefinition.cs
   LowGravityMessages.cs
   LowGravityNetworkBridge.cs
+ Minigun/
+  MinigunItem.cs
+  MinigunItemDefinition.cs
  Moon/
   MoonClientLogic.cs
   MoonItem.cs
   MoonItemDefinition.cs
   MoonMessages.cs
   MoonNetworkBridge.cs
- NetworkBridgeBase.cs
+ Night/
+  NightItem.cs
+  NightItemDefinition.cs
+  NightLighting.cs
+  NightMessages.cs
+  NightNetworkBridge.cs
  Nuke/
   NukeBombBehaviour.cs
   NukeItem.cs
   NukeItemDefinition.cs
   NukeMessages.cs
   NukeNetworkBridge.cs
+ OrbBomber/
+  OrbBomberBehaviour.cs
+  OrbBomberClientSetup.cs
+  OrbBomberItemDefinition.cs
+  OrbBomberMessages.cs
+  OrbBomberNetworkBridge.cs
+  OrbBomberOverlay.cs
  PlaceableWall/
   PlaceableWallBehaviour.cs
   PlaceableWallDestructionBehaviour.cs
@@ -248,7 +320,9 @@ Items/
   RedBullItemDefinition.cs
   RedBullMessages.cs
   RedBullNetworkBridge.cs
- RocketHomingBehaviour.cs
+ Remington870/
+  Remington870Item.cs
+  Remington870ItemDefinition.cs
  RocketTether/
   RocketTetherClientLogic.cs
   RocketTetherItem.cs
@@ -261,7 +335,6 @@ Items/
   RocketTetherGrenadeItemDefinition.cs
   RocketTetherGrenadeMessages.cs
   RocketTetherGrenadeNetworkBridge.cs
- ScreenShakeHelper.cs
  ShapeShifter/
   ShapeShifterHelper.cs
   ShapeShifterItemDefinition.cs
@@ -295,11 +368,15 @@ Items/
   StickyGrenadeItemDefinition.cs
   StickyGrenadeMessages.cs
   StickyGrenadeNetworkBridge.cs
-  StickyGrenadeTrajectoryPreview.cs
  SuperDonut/
   SuperDonutItemDefinition.cs
   SuperDonutMessages.cs
   SuperDonutNetworkBridge.cs
+ SuperJumboBurger/
+  SuperJumboBurgerBehaviour.cs
+  SuperJumboBurgerItemDefinition.cs
+  SuperJumboBurgerMessages.cs
+  SuperJumboBurgerNetworkBridge.cs
  SuperShapeShifter/
   SuperShapeShifterItemDefinition.cs
   SuperShapeShifterNetworkBridge.cs
@@ -319,12 +396,37 @@ Items/
   WindStormItemDefinition.cs
   WindStormMessages.cs
   WindStormNetworkBridge.cs
+ AssetLoader.cs
+ AutonomousVehicleSession.cs
+ BallisticTrajectoryPreview.cs
+ CustomHittable.cs
+ CustomItemDefinition.cs
+ CustomSpawnedRocket.cs
+ DebugDummies.cs
+ DroppedCustomItem.cs
+ DroppedItemPickupMessage.cs
+ ExplosionScaler.cs
+ GlobalSessionLock.cs
+ IHoleCleanable.cs
+ ItemHelper.cs
+ ItemMessages.cs
+ ItemRegistry.cs
+ LobTrajectoryPreview.cs
+ NetworkBridgeBase.cs
+ RocketHomingBehaviour.cs
+ ScreenShakeHelper.cs
+ TerrainHeight.cs
 Network/
  HitNotificationMessage.cs
  ItemConfigSyncer.cs
  ItemConfigSyncMessage.cs
  ItemWarningBroadcaster.cs
  ItemWarningMessage.cs
+ ModCpuProfiler.cs
+ NetworkTrafficDiagnostics.cs
+ PerfDiagnostics.cs
+ ServerAuthoritativeTransform.cs
+ SessionConfig.cs
  SpawnWeightsMessage.cs
  SpawnWeightsSyncer.cs
  VoteManager.cs
@@ -335,6 +437,7 @@ obj/Debug/netstandard2.1/
  IssaPlugin.AssemblyInfo.cs
  MyPluginInfo.cs
 Overlays/
+ AC130DeployPrompt.cs
  AC130Overlay.cs
  BearHealthBarOverlay.cs
  BearOverlay.cs
@@ -342,8 +445,13 @@ Overlays/
  DonutOverlay.cs
  DroneSwarmOverlay.cs
  EffectBarLayout.cs
+ EvilGloveOverlay.cs
  FirstPlaceStarOverlay.cs
  FreezeOverlay.cs
+ GloveHoldIndicatorOverlay.cs
+ GloveOverlay.cs
+ GolfCartLauncherModeOverlay.cs
+ GrapplingHookOverlay.cs
  GravityGunOverlay.cs
  GunCrosshairOverlay.cs
  HitNotificationOverlay.cs
@@ -351,6 +459,9 @@ Overlays/
  JetpackOverlay.cs
  LightFader.cs
  LowGravityOverlay.cs
+ MenuCursor.cs
+ MinigunAmmoOverlay.cs
+ NightOverlay.cs
  PlayerBoxOverlay.cs
  PlayerLinkerOverlay.cs
  PoisonOverlay.cs
@@ -379,6 +490,9 @@ Patches/
  FlamethrowerMovementPatch.cs
  FreezeMovementPatch.cs
  FreezePhysicsHandler.cs
+ GloveBallPhysicsPatches.cs
+ GlovePatches.cs
+ GrapplingHookMovementPatch.cs
  HunterDroneHitPatches.cs
  InventoryPatches.cs
  ItemRegistryPatches.cs
@@ -387,12 +501,19 @@ Patches/
  LockOnPatches.cs
  MatchSettingsSliderLimitPatches.cs
  MatchSetupRulesPatches.cs
+ MinigunPatches.cs
  NetworkBridgePatches.cs
  NetworkManagerPatches.cs
+ OrbBomberHitPatches.cs
  OrbitalLaserPatches.cs
  RedBullPatches.cs
  RocketPatches.cs
  ShapeShifterPhysicsPatch.cs
+ SuperJumboBurgerCameraPatch.cs
+ SuperJumboBurgerFlickPatch.cs
+ SuperJumboBurgerSpeedPatch.cs
+ SuperJumboBurgerTimePatch.cs
+ SuperJumboBurgerUpperBodyPatch.cs
  WallHitPatches.cs
  WindStormMovementPatch.cs
  WindStormPatches.cs
@@ -585,7 +706,6 @@ PluginInfo.cs
   UnityEngine.TilemapModule.dll
   UnityEngine.TLSModule.dll
   UnityEngine.UIElementsModule.dll
-  UnityEngine.UIModule.dll
   UnityEngine.UmbraModule.dll
   UnityEngine.UnityAnalyticsCommonModule.dll
   UnityEngine.UnityAnalyticsModule.dll
@@ -606,14 +726,23 @@ PluginInfo.cs
   UnityEngine.WindModule.dll
   UnityEngine.XRModule.dll
 Assembly/
+ com.atomic.itemspawner.dll
+  @aliases=ItemSpawnerMod
+ com.atomic.modconfig.dll
  GameAssembly.dll
+ Mirror.Components.dll
  Mirror.dll
  SharedAssembly.dll
  Unity.InputSystem.dll
  Unity.InputSystem.ForUI.dll
  Unity.Localization.dll
+ Unity.RenderPipelines.Core.Runtime.dll
+ Unity.RenderPipelines.Universal.Runtime.dll
+ Unity.TextMeshPro.dll
  UnityEngine.InputForUIModule.dll
  UnityEngine.LocalizationModule.dll
+ UnityEngine.UI.dll
+ UnityEngine.UIModule.dll
 
 [analyzerReferences]
 <NUGET>/bepinex.analyzers/1.0.8/analyzers/dotnet/cs/
@@ -622,3 +751,8 @@ Assembly/
 
 [analyzerConfigFiles]
 obj/Debug/netstandard2.1/IssaPlugin.GeneratedMSBuildEditorConfig.editorconfig
+
+[projectReferences]
+
+[capabilities]
+Pack

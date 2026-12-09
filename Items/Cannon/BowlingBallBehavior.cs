@@ -280,7 +280,7 @@ namespace IssaPlugin.Items.Cannon
                 localOrigin,
                 distance,
                 inventory,
-                false,
+                ProjectileReflectionData.NotReflected,
                 false,
                 false,
                 NetworkTime.time,

@@ -1144,7 +1144,7 @@ namespace IssaPlugin.Items
                 hittable.transform.InverseTransformPoint(transform.position), // "barrel" end
                 Vector3.Distance(transform.position, target.transform.position),
                 SummonerInfo.Inventory,
-                false,
+                ProjectileReflectionData.NotReflected,
                 false,
                 false,
                 NetworkTime.time,
