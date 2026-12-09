@@ -4,7 +4,7 @@ Adds **46 new items** to Super Battle Golf -- from an orbiting gunship you pilot
 
 For more information as well as the mod's source code, please see [the mod's GitHub repository](https://github.com/Scusemua/SuperBattleGolf---IssaPlugin/).
 
-**Note:** I am in the process of updating the mod for the base game update released on December 8, 2026.
+**Note:** the mod has been updated to support the base game update released on December 8, 2026.
 
 ## Bug Reports
 
