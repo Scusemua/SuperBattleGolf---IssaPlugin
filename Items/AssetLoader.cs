@@ -890,7 +890,7 @@ namespace IssaPlugin.Items
 
                 LamborghiniHeldPrefab = Object.Instantiate(LamborghiniPrefab);
                 LamborghiniHeldPrefab.name = "LamborghiniHeld";
-                LamborghiniHeldPrefab.transform.localScale = Vector3.one * 0.25f;
+                LamborghiniHeldPrefab.transform.localScale = Vector3.one * 0.05f;
                 LamborghiniHeldPrefab.SetActive(false);
                 Object.DontDestroyOnLoad(LamborghiniHeldPrefab);
             }

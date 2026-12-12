@@ -21,6 +21,8 @@ namespace IssaPlugin.Items
         // dropped representation, add: public virtual GameObject DroppedModelPrefab => HeldModelPrefab;
         public virtual bool UseRocketIconFallback => true; // false = use pistol fallback (Bat, Sniper)
 
+        public virtual float HeldModelScale => 1f;
+
         // Configuration
         // MaxUses reads Configuration.XxxUses.Value at call time (lazy — no static init risk).
         // The cast to int is intentional: BepInEx config values for use-counts are ConfigEntry<float>.

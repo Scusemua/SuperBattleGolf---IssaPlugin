@@ -78,14 +78,16 @@ namespace IssaPlugin.Items
                     + $"for player {player.name}"
             );
 
-            LamborghiniVisualSwap.ApplyFull(cart);
-
+            // Seat the player BEFORE applying visuals/physics — the game's
+            // ServerTryAssignPassengerToSeat may check settings state internally.
             bool seated = GolfCartHelper.ServerSeatPlayer(cart, player, "Lamborghini");
             IssaPluginPlugin.Log.LogInfo(
                 $"[Lamborghini] ServerSeatPlayer returned {seated}; "
                     + $"player.IsUsingItemAtAll={player.Inventory?.IsUsingItemAtAll}, "
                     + $"player.CanEnterGolfCart={player.CanEnterGolfCart()}"
             );
+
+            LamborghiniVisualSwap.ApplyFull(cart);
 
             NetworkServer.SendToAll(
                 new LamborghiniApplyVisualsMessage { CartNetId = cart.netId }

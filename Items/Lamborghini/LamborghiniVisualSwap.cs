@@ -29,7 +29,12 @@ namespace IssaPlugin.Items
             }
 
             var model = Object.Instantiate(prefab, cart.transform);
-            model.transform.localPosition = Vector3.zero;
+            var cfg = ModConfig.Lamborghini;
+            model.transform.localPosition = new Vector3(
+                cfg.ModelOffsetX.Value,
+                cfg.ModelOffsetY.Value,
+                cfg.ModelOffsetZ.Value
+            );
             model.transform.localRotation = Quaternion.identity;
 
             StripPhysicsAndNetworkComponents(model);
@@ -101,6 +106,12 @@ namespace IssaPlugin.Items
             marker.CustomSidewaysFriction = side;
 
             marker.LamboModel = Apply(cart);
+
+            if (marker.LamboModel != null && cart.Movement != null)
+            {
+                var wheelAnimator = cart.gameObject.AddComponent<LamborghiniWheelAnimator>();
+                wheelAnimator.Initialize(cart.Movement, marker.LamboModel);
+            }
         }
 
         public static void HandleApplyVisuals(LamborghiniApplyVisualsMessage msg)

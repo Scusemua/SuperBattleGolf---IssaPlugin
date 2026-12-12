@@ -27,6 +27,15 @@ namespace IssaPlugin.Items
         private static readonly PropertyInfo CenterOfMassProp =
             AccessTools.Property(typeof(GolfCartMovementSettings), "LocalCenterOfMass");
 
+        private static readonly PropertyInfo MaxBackwardAccelerationTorqueProp =
+            AccessTools.Property(typeof(GolfCartMovementSettings), "MaxBackwardAccelerationTorque");
+
+        private static readonly PropertyInfo ForwardAttenuationThresholdProp =
+            AccessTools.Property(typeof(GolfCartMovementSettings), "ForwardAccelerationAttenuationSpeedThreshold");
+
+        private static readonly PropertyInfo BackwardAttenuationThresholdProp =
+            AccessTools.Property(typeof(GolfCartMovementSettings), "BackwardAccelerationAttenuationSpeedThreshold");
+
         private static readonly PropertyInfo JumpSpeedProp =
             AccessTools.Property(typeof(GolfCartMovementSettings), "JumpSpeed");
 
@@ -50,11 +59,31 @@ namespace IssaPlugin.Items
             var cloned = Object.Instantiate(originalSettings);
 
             var cfg = ModConfig.Lamborghini;
+
+            IssaPluginPlugin.Log.LogInfo(
+                $"[Lamborghini] PhysicsOverride: original settings — "
+                    + $"MaxFwdSpeed={originalSettings.MaxForwardSpeed}, "
+                    + $"MaxBwdSpeed={originalSettings.MaxBackwardSpeed}, "
+                    + $"FwdTorque={originalSettings.MaxForwardAccelerationTorque}, "
+                    + $"BwdTorque={originalSettings.MaxBackwardAccelerationTorque}, "
+                    + $"FwdAttenuation={originalSettings.ForwardAccelerationAttenuationSpeedThreshold}, "
+                    + $"BwdAttenuation={originalSettings.BackwardAccelerationAttenuationSpeedThreshold}, "
+                    + $"SteerAngle={originalSettings.MaxSteeringAngle}, "
+                    + $"SteerSens={originalSettings.SteeringInputSensitivity}"
+            );
+
             MaxForwardSpeedProp?.SetValue(cloned, cfg.MaxForwardSpeed.Value);
             MaxBackwardSpeedProp?.SetValue(cloned, cfg.MaxBackwardSpeed.Value);
             AccelerationTorqueProp?.SetValue(cloned, cfg.AccelerationTorque.Value);
+            MaxBackwardAccelerationTorqueProp?.SetValue(cloned, cfg.AccelerationTorque.Value);
             MaxSteeringAngleProp?.SetValue(cloned, cfg.MaxSteeringAngle.Value);
             SteeringSensitivityProp?.SetValue(cloned, cfg.SteeringSensitivity.Value);
+
+            // Set attenuation thresholds to match the max speeds so acceleration
+            // doesn't taper off prematurely. Using 0.95 keeps full power until
+            // very close to top speed.
+            ForwardAttenuationThresholdProp?.SetValue(cloned, cfg.MaxForwardSpeed.Value * 0.95f);
+            BackwardAttenuationThresholdProp?.SetValue(cloned, cfg.MaxBackwardSpeed.Value * 0.95f);
 
             if (cfg.JumpSpeed.Value > 0f)
                 JumpSpeedProp?.SetValue(cloned, cfg.JumpSpeed.Value);
@@ -65,9 +94,30 @@ namespace IssaPlugin.Items
 
             SettingsField.SetValue(movement, cloned);
 
+            IssaPluginPlugin.Log.LogInfo(
+                $"[Lamborghini] PhysicsOverride: applied — "
+                    + $"MaxFwdSpeed={cloned.MaxForwardSpeed}, "
+                    + $"MaxBwdSpeed={cloned.MaxBackwardSpeed}, "
+                    + $"FwdTorque={cloned.MaxForwardAccelerationTorque}, "
+                    + $"BwdTorque={cloned.MaxBackwardAccelerationTorque}, "
+                    + $"FwdAttenuation={cloned.ForwardAccelerationAttenuationSpeedThreshold}, "
+                    + $"BwdAttenuation={cloned.BackwardAccelerationAttenuationSpeedThreshold}, "
+                    + $"SteerAngle={cloned.MaxSteeringAngle}, "
+                    + $"SteerSens={cloned.SteeringInputSensitivity}, "
+                    + $"CoM={cloned.LocalCenterOfMass}"
+            );
+
             var rb = movement.GetComponent<Rigidbody>();
             if (rb != null)
+            {
+                rb.mass = cfg.Mass.Value;
+                rb.angularDamping = 10f;
                 rb.SetCenterOfMassAndInertiaTensor(cloned.LocalCenterOfMass);
+                IssaPluginPlugin.Log.LogInfo(
+                    $"[Lamborghini] PhysicsOverride: Rigidbody mass={rb.mass}, "
+                        + $"angularDrag={rb.angularDamping}, CoM={rb.centerOfMass}"
+                );
+            }
         }
     }
 }

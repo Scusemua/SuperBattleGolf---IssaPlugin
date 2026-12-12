@@ -167,7 +167,8 @@ namespace IssaPlugin.Patches
                 model.transform.SetParent(rightSwitcher.transform, false);
                 model.transform.localPosition = Vector3.zero;
                 model.transform.localRotation = Quaternion.identity;
-                model.transform.localScale = Vector3.one;
+                float scale = ItemRegistry.GetDefinition(equipped)?.HeldModelScale ?? 1f;
+                model.transform.localScale = Vector3.one * scale;
                 model.SetActive(true);
 
                 SetLayerRecursive(model, rightSwitcher.gameObject.layer);

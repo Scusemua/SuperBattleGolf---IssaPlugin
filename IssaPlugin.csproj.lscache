@@ -267,6 +267,7 @@ Items/
   LamborghiniNetworkBridge.cs
   LamborghiniPhysicsOverride.cs
   LamborghiniVisualSwap.cs
+  LamborghiniWheelAnimator.cs
  LowGravity/
   LowGravityHandler.cs
   LowGravityItem.cs
@@ -507,6 +508,7 @@ Patches/
  ItemRegistryPatches.cs
  ItemUsagePatches.cs
  KnockoutProtectionNullRefPatch.cs
+ LamborghiniSeatOffsetPatch.cs
  LamborghiniWheelFrictionPatch.cs
  LockOnPatches.cs
  MatchSettingsSliderLimitPatches.cs
@@ -516,6 +518,7 @@ Patches/
  NetworkManagerPatches.cs
  OrbBomberHitPatches.cs
  OrbitalLaserPatches.cs
+ PauseMenuItemGridPatch.cs
  RedBullPatches.cs
  RocketPatches.cs
  ShapeShifterPhysicsPatch.cs

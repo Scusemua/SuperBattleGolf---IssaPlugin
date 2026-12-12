@@ -37,6 +37,7 @@ namespace IssaPlugin
         public ConfigEntry<Key> SpawnerToggleKey { get; private set; }
         public ConfigEntry<bool> SpawnerSuppressItemSpawner { get; private set; }
         public ConfigEntry<float> SpawnerUiScale { get; private set; }
+        public ConfigEntry<int> PauseMenuItemGridColumns { get; private set; }
 
         // ── Warnings section ──────────────────────────────────────────────────
         public ConfigEntry<bool> WarningsEnabled { get; private set; }
@@ -312,6 +313,18 @@ namespace IssaPlugin
                 "When the ItemSpawner mod is also installed, hide its window so only our "
                     + "spawner (with search, source filtering, and a grid layout) appears. "
                     + "Set to false to show both."
+            );
+
+            PauseMenuItemGridColumns = cfg.Bind(
+                "UI",
+                "PauseMenuItemGridColumns",
+                20,
+                new ConfigDescription(
+                    "Number of columns in the pause menu's item probability grid. "
+                        + "The base game uses 10; with many custom items the grid overflows, "
+                        + "so this widens it. Cell sizes scale down automatically to fit.",
+                    new AcceptableValueRange<int>(10, 30)
+                )
             );
 
             // ── ItemEnabled flags ──────────────────────────────────────────────
