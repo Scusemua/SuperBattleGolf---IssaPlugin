@@ -14,6 +14,7 @@ namespace IssaPlugin
         public ConfigEntry<float> AccelerationTorque { get; private set; }
         public ConfigEntry<float> MaxSteeringAngle { get; private set; }
         public ConfigEntry<float> SteeringSensitivity { get; private set; }
+        public ConfigEntry<float> SteeringTorque { get; private set; }
         public ConfigEntry<float> SidewaysFrictionStiffness { get; private set; }
         public ConfigEntry<float> ForwardFrictionStiffness { get; private set; }
         public ConfigEntry<float> Mass { get; private set; }
@@ -86,6 +87,17 @@ namespace IssaPlugin
                 new ConfigDescription(
                     "How quickly steering responds to input.",
                     new AcceptableValueRange<float>(1f, 50f)
+                )
+            );
+
+            SteeringTorque = cfg.Bind(
+                Section,
+                "SteeringTorque",
+                15000f,
+                new ConfigDescription(
+                    "Direct yaw torque applied when steering. Higher = sharper turns. " +
+                    "This supplements the WheelCollider steering for snappier response.",
+                    new AcceptableValueRange<float>(0f, 100000f)
                 )
             );
 

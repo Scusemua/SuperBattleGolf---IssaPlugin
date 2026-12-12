@@ -35,6 +35,7 @@ namespace IssaPlugin.Items
             ApplyFriction(BackRight?.GetValue(__instance) as WheelCollider, marker);
 
             ApplyBoost(__instance, marker);
+            ApplySteeringBoost(__instance, marker);
         }
 
         private static void ApplyFriction(WheelCollider wheel, LamborghiniMarker marker)
@@ -44,6 +45,26 @@ namespace IssaPlugin.Items
 
             wheel.forwardFriction = marker.CustomForwardFriction;
             wheel.sidewaysFriction = marker.CustomSidewaysFriction;
+        }
+
+        private static void ApplySteeringBoost(GolfCartMovement movement, LamborghiniMarker marker)
+        {
+            var rb = movement.GetComponent<Rigidbody>();
+            if (rb == null || rb.IsSleeping()) return;
+
+            float steering = movement.SmoothedSteering;
+            if (Mathf.Abs(steering) < 0.01f) return;
+
+            float speed = Vector3.Dot(rb.linearVelocity, movement.transform.forward);
+            if (Mathf.Abs(speed) < 0.5f) return;
+
+            float speedFactor = Mathf.Clamp01(Mathf.Abs(speed) / 5f);
+
+            float yawTorque = ModConfig.Lamborghini.SteeringTorque.Value;
+            rb.AddTorque(
+                movement.transform.up * steering * yawTorque * speedFactor,
+                ForceMode.Force
+            );
         }
 
         private static void ApplyBoost(GolfCartMovement movement, LamborghiniMarker marker)
