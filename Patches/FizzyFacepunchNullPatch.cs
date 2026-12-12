@@ -37,7 +37,7 @@ namespace IssaPlugin.Patches
             var type = AccessTools.TypeByName("Mirror.FizzySteam.FizzyFacepunch");
             if (type == null)
             {
-                IssaPluginPlugin.Log.LogWarning(
+                IssaPluginPlugin.Log.LogDebug(
                     "[FizzyPatch] Mirror.FizzySteam.FizzyFacepunch not found — patch skipped."
                 );
                 return false;
