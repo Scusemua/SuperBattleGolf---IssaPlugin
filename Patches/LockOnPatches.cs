@@ -91,12 +91,6 @@ namespace IssaPlugin.Patches
         private static bool _wasTargetingBear;
         private static bool _wasTargetingHarrier;
 
-        // Cached marker references — refreshed only when null (i.e. not yet spawned or destroyed).
-        // Avoids per-frame FindFirstObjectByType scene scans while lock-on is active.
-        private static BomberMarker _cachedBomberMarker;
-        private static AC130GunshipMarker _cachedGunshipMarker;
-        private static HarrierMarker _cachedHarrierMarker;
-
         internal static void ResetTargetingState()
         {
             _wasTargetingGunship = false;
@@ -104,9 +98,6 @@ namespace IssaPlugin.Patches
             _wasTargetingDonut = false;
             _wasTargetingBear = false;
             _wasTargetingHarrier = false;
-            _cachedBomberMarker = null;
-            _cachedGunshipMarker = null;
-            _cachedHarrierMarker = null;
         }
 
         static MethodBase TargetMethod() =>
@@ -151,24 +142,18 @@ namespace IssaPlugin.Patches
             var cam = Camera.main;
 
             // ---- Bomber fallback detection ----
-            // The proxy's BomberProxyBehaviour is server-only, so the client-side
-            // LockOnTarget may not register with LockOnTargetManager (the base game
-            // likely skips registration when Entity.AsHittable is null). Mirror the
-            // approach used by OrbitalLaserLockOnIndicatorPatch: find BomberMarker
-            // directly and inject it into the result so the lock-on indicator appears
-            // and CmdPrepareBomberRocket is called.
+            // Uses the rate-limited OrbitalLaserAircraftHelpers cache so the common
+            // "no aircraft exists" case costs a timestamp comparison, not a scene walk.
             if (!nowTargetingBomber && !__result)
             {
-                if (_cachedBomberMarker == null)
-                    _cachedBomberMarker = GameObject.FindFirstObjectByType<BomberMarker>();
-                if (_cachedBomberMarker != null)
+                var bomberMarker = OrbitalLaserAircraftHelpers.Bomber;
+                if (bomberMarker != null)
                 {
-                    var lot = _cachedBomberMarker.GetComponent<LockOnTarget>();
+                    var lot = bomberMarker.GetComponent<LockOnTarget>();
                     if (lot != null && cam != null)
                     {
-                        // Only lock on when the player is aiming toward the bomber.
                         Vector3 toCraft = (
-                            _cachedBomberMarker.transform.position - cam.transform.position
+                            bomberMarker.transform.position - cam.transform.position
                         ).normalized;
                         if (Vector3.Dot(toCraft, cam.transform.forward) > 0.7f)
                         {
@@ -181,20 +166,16 @@ namespace IssaPlugin.Patches
             }
 
             // ---- AC130 fallback detection ----
-            // The gunship's Entity has no AsHittable on clients (AC130HitReceiver is
-            // server-only), so its LockOnTarget may not register with LockOnTargetManager.
-            // Mirror the bomber fallback: find the marker directly and inject it.
             if (!nowTargetingGunship)
             {
-                if (_cachedGunshipMarker == null)
-                    _cachedGunshipMarker = GameObject.FindFirstObjectByType<AC130GunshipMarker>();
-                if (_cachedGunshipMarker != null)
+                var gunshipMarker = OrbitalLaserAircraftHelpers.Gunship;
+                if (gunshipMarker != null)
                 {
-                    var lot = _cachedGunshipMarker.GetComponent<LockOnTarget>();
+                    var lot = gunshipMarker.GetComponent<LockOnTarget>();
                     if (lot != null && cam != null)
                     {
                         Vector3 toCraft = (
-                            _cachedGunshipMarker.transform.position - cam.transform.position
+                            gunshipMarker.transform.position - cam.transform.position
                         ).normalized;
                         if (Vector3.Dot(toCraft, cam.transform.forward) > 0.7f)
                         {
@@ -207,20 +188,16 @@ namespace IssaPlugin.Patches
             }
 
             // ---- Harrier fallback detection ----
-            // Same approach as AC130: HarrierBehaviour is server-only, so the
-            // HarrierMarker's Entity may not register with LockOnTargetManager on
-            // clients. Find the marker directly and inject it when aimed toward the jet.
             if (!nowTargetingHarrier)
             {
-                if (_cachedHarrierMarker == null)
-                    _cachedHarrierMarker = GameObject.FindFirstObjectByType<HarrierMarker>();
-                if (_cachedHarrierMarker != null)
+                var harrierMarker = OrbitalLaserAircraftHelpers.HarrierMarker;
+                if (harrierMarker != null)
                 {
-                    var lot = _cachedHarrierMarker.GetComponent<LockOnTarget>();
+                    var lot = harrierMarker.GetComponent<LockOnTarget>();
                     if (lot != null && cam != null)
                     {
                         Vector3 toJet = (
-                            _cachedHarrierMarker.transform.position - cam.transform.position
+                            harrierMarker.transform.position - cam.transform.position
                         ).normalized;
                         if (Vector3.Dot(toJet, cam.transform.forward) > 0.7f)
                         {
