@@ -738,6 +738,7 @@ namespace IssaPlugin.Patches
                 || actual == ItemRegistry.PoisonJarItemType
                 || actual == ItemRegistry.DroneSwarmItemType
                 || actual == ItemRegistry.RocketTetherGrenadeItemType
+                || actual == ItemRegistry.LamborghiniItemType
             )
                 // Maps to OrbitalLaser so stance, hand position, and use animation come
                 // from the base game's orbital laser — matching AK47→ElephantGun /

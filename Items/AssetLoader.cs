@@ -158,6 +158,16 @@ namespace IssaPlugin.Items
         /// Handheld launcher model shown in the player's hand.
         public static GameObject GolfCartLauncherPrefab { get; private set; }
 
+        // ── Lamborghini ───────────────────────────────────────────────────────
+        /// Item icon for the Lamborghini.
+        public static Sprite LamborghiniIcon { get; private set; }
+
+        /// Scaled-down clone of LamborghiniPrefab, shown in the player's hand.
+        public static GameObject LamborghiniHeldPrefab { get; private set; }
+
+        /// Visual model parented onto the golf cart to replace its mesh.
+        public static GameObject LamborghiniPrefab { get; private set; }
+
         // ── Explosive Golf Balls ──────────────────────────────────────────────
         /// Item icon for Explosive Golf Balls.
         public static Sprite ExplosiveGolfBallsIcon { get; private set; }
@@ -756,6 +766,17 @@ namespace IssaPlugin.Items
                     "golf_cart_launcher.prefab",
                     optional: true
                 ),
+                // ── Lamborghini ───────────────────────────────────────────────
+                SpriteAsset(
+                    p => LamborghiniIcon = p,
+                    "lamborghini_icon.png",
+                    optional: true
+                ),
+                HandheldPrefab(
+                    p => LamborghiniPrefab = p,
+                    "lamborghini.prefab",
+                    optional: true
+                ),
                 // ── First Place Star ──────────────────────────────────────────
                 LocalVfxPrefab(p => GoldStarPrefab = p, "gold_star.prefab"),
                 // ── Cannon ────────────────────────────────────────
@@ -855,6 +876,24 @@ namespace IssaPlugin.Items
             // Evil Glove reuses Glove art until dedicated assets are shipped.
             EvilGloveIcon ??= GloveIcon;
             EvilGloveHandheldPrefab ??= GloveHandheldPrefab;
+
+            // Strip physics/network components from the Lamborghini template prefab
+            // so every instantiation starts clean — no stray Rigidbody, NetworkIdentity,
+            // or colliders fighting the golf cart's own physics.
+            if (LamborghiniPrefab != null)
+            {
+                StripNetworkComponents(LamborghiniPrefab);
+                foreach (var rb in LamborghiniPrefab.GetComponentsInChildren<Rigidbody>(true))
+                    Object.DestroyImmediate(rb);
+                foreach (var col in LamborghiniPrefab.GetComponentsInChildren<Collider>(true))
+                    Object.DestroyImmediate(col);
+
+                LamborghiniHeldPrefab = Object.Instantiate(LamborghiniPrefab);
+                LamborghiniHeldPrefab.name = "LamborghiniHeld";
+                LamborghiniHeldPrefab.transform.localScale = Vector3.one * 0.25f;
+                LamborghiniHeldPrefab.SetActive(false);
+                Object.DontDestroyOnLoad(LamborghiniHeldPrefab);
+            }
         }
 
         // ─────────────────────────────────────────────────────────────────────

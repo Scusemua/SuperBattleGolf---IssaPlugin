@@ -1,16 +1,16 @@
 ManifestFileVersion: 0
 UnityVersion: 6000.3.10f1
-CRC: 2476363329
+CRC: 747190523
 Hashes:
   AssetFileHash:
     serializedVersion: 2
-    Hash: 0bb168728c2fe7edc02f4b82a0fa6fb3
+    Hash: fac101f8c102471ccb2ba792f8dec4fe
   TypeTreeHash:
     serializedVersion: 2
     Hash: 5a8cce00eebcad12dd14cf3a32c3a8ad
   IncrementalBuildHash:
     serializedVersion: 2
-    Hash: fd76b794a260694d5f6ced9a7695910b
+    Hash: 7a54ca7e4edf69e0aef6c41e445ff7ad
 HashAppended: 0
 ClassTypes:
 - Class: 1
@@ -186,13 +186,14 @@ Assets:
 - Assets/Assets/drone_swarm_tablet.prefab
 - Assets/Assets/freeze_effect_icon.png
 - Assets/Assets/DroppedCustomItem.prefab
-- Assets/Assets/rubixcube.prefab
+- Assets/Assets/lamborghini_icon.png
 - Assets/Assets/GolfBalls/golf_ball_cylinder.prefab
 - Assets/Assets/smoke_prefab.prefab
 - Assets/Assets/player_linker_rocket.prefab
 - Assets/Assets/GolfBalls/golf_ball_isosphere.prefab
 - Assets/Assets/hair_dryer.prefab
 - Assets/Assets/gravity_remote_icon.png
+- Assets/Assets/rubixcube.prefab
 - Assets/Assets/teleporter_icon.png
 - Assets/Assets/orb_bomber_handheld.prefab
 - Assets/Assets/sniper_scope.png
@@ -217,6 +218,7 @@ Assets:
 - Assets/Assets/flamethrower_icon.png
 - Assets/Assets/electric_whip_icon.png
 - Assets/Assets/ac130_impact_vfx.prefab
+- Assets/Assets/lamborghini.prefab
 - Assets/Assets/snowball.prefab
 - Assets/Assets/poisoned_player_vfx.prefab
 - Assets/Assets/jetpack_handheld.prefab

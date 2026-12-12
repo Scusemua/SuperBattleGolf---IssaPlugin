@@ -2090,6 +2090,30 @@ namespace IssaPlugin.Patches
             NetworkClient.RegisterHandler<GloveActiveHoldsMessage>(
                 GloveNetworkBridge.HandleActiveHolds
             );
+
+            // ── Lamborghini ───────────────────────────────────────────────────
+            Writer<LamborghiniSpawnRequestMessage>.write =
+                LamborghiniMessageSerialization.WriteSpawnRequest;
+            Reader<LamborghiniSpawnRequestMessage>.read =
+                LamborghiniMessageSerialization.ReadSpawnRequest;
+
+            Writer<LamborghiniApplyVisualsMessage>.write =
+                LamborghiniMessageSerialization.WriteApplyVisuals;
+            Reader<LamborghiniApplyVisualsMessage>.read =
+                LamborghiniMessageSerialization.ReadApplyVisuals;
+
+            NetworkClient.RegisterHandler<LamborghiniApplyVisualsMessage>(
+                LamborghiniVisualSwap.HandleApplyVisuals
+            );
+
+            if (NetworkServer.active)
+            {
+                NetworkServer.RegisterHandler<LamborghiniSpawnRequestMessage>(
+                    (conn, msg) =>
+                        GetBridge<LamborghiniNetworkBridge>(conn)
+                            ?.ServerHandleSpawnRequest(conn, msg)
+                );
+            }
         }
 
         public static void ResetRegistration() => _prefabsRegistered = false;

@@ -58,6 +58,7 @@ namespace IssaPlugin
         public static GrapplingHookConfig GrapplingHook { get; private set; }
         public static MinigunConfig Minigun { get; private set; }
         public static OrbBomberConfig OrbBomber { get; private set; }
+        public static LamborghiniConfig Lamborghini { get; private set; }
 
         public static void Initialize(ConfigFile cfg)
         {
@@ -111,6 +112,7 @@ namespace IssaPlugin
             GrapplingHook = new GrapplingHookConfig(cfg, Global);
             Minigun = new MinigunConfig(cfg, Global);
             OrbBomber = new OrbBomberConfig(cfg, Global);
+            Lamborghini = new LamborghiniConfig(cfg, Global);
         }
 
         // ── Pass-through helper methods (from GlobalConfig) ───────────────────

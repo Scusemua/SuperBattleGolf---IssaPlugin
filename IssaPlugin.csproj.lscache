@@ -78,6 +78,7 @@ Config/
  HunterDroneConfig.cs
  JavelinConfig.cs
  JetpackConfig.cs
+ LamborghiniConfig.cs
  LowGravityConfig.cs
  MinigunConfig.cs
  ModConfig.cs
@@ -259,6 +260,13 @@ Items/
   JetpackItemDefinition.cs
   JetpackMessages.cs
   JetpackNetworkBridge.cs
+ Lamborghini/
+  LamborghiniItemDefinition.cs
+  LamborghiniMarker.cs
+  LamborghiniMessages.cs
+  LamborghiniNetworkBridge.cs
+  LamborghiniPhysicsOverride.cs
+  LamborghiniVisualSwap.cs
  LowGravity/
   LowGravityHandler.cs
   LowGravityItem.cs
@@ -407,6 +415,7 @@ Items/
  DroppedItemPickupMessage.cs
  ExplosionScaler.cs
  GlobalSessionLock.cs
+ GolfCartHelper.cs
  IHoleCleanable.cs
  ItemHelper.cs
  ItemMessages.cs
@@ -498,6 +507,7 @@ Patches/
  ItemRegistryPatches.cs
  ItemUsagePatches.cs
  KnockoutProtectionNullRefPatch.cs
+ LamborghiniWheelFrictionPatch.cs
  LockOnPatches.cs
  MatchSettingsSliderLimitPatches.cs
  MatchSetupRulesPatches.cs

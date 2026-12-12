@@ -61,6 +61,7 @@ namespace IssaPlugin.Items
         public static readonly ItemType GrapplingHookItemType = (ItemType)143;
         public static readonly ItemType MinigunItemType = (ItemType)144;
         public static readonly ItemType OrbBomberItemType = (ItemType)145;
+        public static readonly ItemType LamborghiniItemType = (ItemType)146;
 
         // Static initialization order note: AllItems is a static field initializer that only
         // instantiates the definition objects; it does not call any abstract members. Properties like
@@ -115,6 +116,7 @@ namespace IssaPlugin.Items
                 new GrapplingHookItemDefinition(),
                 new MinigunItemDefinition(),
                 new OrbBomberItemDefinition(),
+                new LamborghiniItemDefinition(),
             };
 
         private static IReadOnlyDictionary<int, CustomItemDefinition> _customItemDefinitionMap;
