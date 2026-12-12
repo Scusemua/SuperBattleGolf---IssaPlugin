@@ -54,6 +54,7 @@ namespace IssaPlugin.Patches
         private static AC130GunshipMarker _gunship;
         private static BomberMarker _bomber;
         private static DonutMarker _donut;
+        private static HarrierMarker _harrier;
 
         // Rescanning is rate-limited rather than done per frame. Markers appear only
         // when someone activates an aircraft item, so the overwhelmingly common case is
@@ -80,6 +81,8 @@ namespace IssaPlugin.Patches
         public static BomberMarker Bomber => Refresh(ref _bomber);
 
         public static DonutMarker Donut => Refresh(ref _donut);
+
+        public static HarrierMarker HarrierMarker => Refresh(ref _harrier);
 
         /// Returns the cached marker, rescanning for it only when the cache is empty
         /// and the rescan interval has elapsed.
