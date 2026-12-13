@@ -11,6 +11,15 @@ namespace IssaPlugin.Items
         private static readonly FieldInfo AllRenderersField =
             AccessTools.Field(typeof(GolfCartInfo), "allRenderers");
 
+        private static readonly FieldInfo FrontLeft =
+            AccessTools.Field(typeof(GolfCartMovement), "frontLeftWheelCollider");
+        private static readonly FieldInfo FrontRight =
+            AccessTools.Field(typeof(GolfCartMovement), "frontRightWheelCollider");
+        private static readonly FieldInfo BackLeft =
+            AccessTools.Field(typeof(GolfCartMovement), "backLeftWheelCollider");
+        private static readonly FieldInfo BackRight =
+            AccessTools.Field(typeof(GolfCartMovement), "backRightWheelCollider");
+
         public static GameObject Apply(GolfCartInfo cart)
         {
             if (cart == null)
@@ -32,42 +41,50 @@ namespace IssaPlugin.Items
             model.transform.localPosition = new Vector3(0.4f, 0.1f, 0f);
             model.transform.localRotation = Quaternion.identity;
 
-            StripPhysicsAndNetworkComponents(model);
+            StripNetworkComponents(model);
+            SetupColliders(model, cart.Movement);
 
-            // Set allRenderers to empty so the game's SetMaterial (team coloring)
-            // doesn't overwrite the Lambo's own materials with the cart texture.
             if (AllRenderersField != null)
                 AllRenderersField.SetValue(cart, new MeshRenderer[0]);
 
             return model;
         }
 
-        private static void StripPhysicsAndNetworkComponents(GameObject root)
+        private static void StripNetworkComponents(GameObject root)
         {
-            int stripped = 0;
             foreach (var nb in root.GetComponentsInChildren<NetworkBehaviour>(true))
-            {
                 Object.DestroyImmediate(nb);
-                stripped++;
-            }
             foreach (var ni in root.GetComponentsInChildren<NetworkIdentity>(true))
-            {
                 Object.DestroyImmediate(ni);
-                stripped++;
-            }
             foreach (var rb in root.GetComponentsInChildren<Rigidbody>(true))
-            {
                 Object.DestroyImmediate(rb);
-                stripped++;
-            }
-            foreach (var col in root.GetComponentsInChildren<Collider>(true))
+        }
+
+        private static void SetupColliders(GameObject model, GolfCartMovement movement)
+        {
+            var colliders = model.GetComponentsInChildren<Collider>(true);
+            if (colliders.Length == 0) return;
+
+            var wheelColliders = new[]
             {
-                Object.DestroyImmediate(col);
-                stripped++;
+                FrontLeft?.GetValue(movement) as WheelCollider,
+                FrontRight?.GetValue(movement) as WheelCollider,
+                BackLeft?.GetValue(movement) as WheelCollider,
+                BackRight?.GetValue(movement) as WheelCollider,
+            };
+
+            foreach (var col in colliders)
+            {
+                col.hasModifiableContacts = true;
+                foreach (var wc in wheelColliders)
+                {
+                    if (wc != null)
+                        Physics.IgnoreCollision(col, wc);
+                }
             }
+
             IssaPluginPlugin.Log.LogInfo(
-                $"[Lamborghini] Stripped {stripped} physics/network components "
-                    + "from visual model."
+                $"[Lamborghini] Set up {colliders.Length} collider(s) on visual model."
             );
         }
 

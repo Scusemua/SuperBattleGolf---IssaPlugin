@@ -877,22 +877,20 @@ namespace IssaPlugin.Items
             EvilGloveIcon ??= GloveIcon;
             EvilGloveHandheldPrefab ??= GloveHandheldPrefab;
 
-            // Strip physics/network components from the Lamborghini template prefab
-            // so every instantiation starts clean — no stray Rigidbody, NetworkIdentity,
-            // or colliders fighting the golf cart's own physics.
             if (LamborghiniPrefab != null)
             {
                 StripNetworkComponents(LamborghiniPrefab);
                 foreach (var rb in LamborghiniPrefab.GetComponentsInChildren<Rigidbody>(true))
                     Object.DestroyImmediate(rb);
-                foreach (var col in LamborghiniPrefab.GetComponentsInChildren<Collider>(true))
-                    Object.DestroyImmediate(col);
 
                 LamborghiniHeldPrefab = Object.Instantiate(LamborghiniPrefab);
                 LamborghiniHeldPrefab.name = "LamborghiniHeld";
                 LamborghiniHeldPrefab.transform.localScale = Vector3.one * 0.05f;
                 LamborghiniHeldPrefab.SetActive(false);
                 Object.DontDestroyOnLoad(LamborghiniHeldPrefab);
+
+                foreach (var col in LamborghiniHeldPrefab.GetComponentsInChildren<Collider>(true))
+                    Object.DestroyImmediate(col);
             }
         }
 
