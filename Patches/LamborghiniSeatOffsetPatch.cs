@@ -16,16 +16,11 @@ namespace IssaPlugin.Patches
             var cart = seat.golfCart;
             if (cart == null || cart.GetComponent<LamborghiniMarker>() == null) return;
 
-            var cfg = ModConfig.Lamborghini;
-            Vector3 localOffset = new Vector3(
-                cfg.SeatOffsetX.Value,
-                cfg.SeatOffsetY.Value,
-                cfg.SeatOffsetZ.Value
-            );
+            Vector3 localOffset = LamborghiniConfig.GetSeatOffset(seat.seat);
+            if (localOffset == Vector3.zero) return;
 
             Vector3 worldOffset = cart.transform.TransformDirection(localOffset);
-            Vector3 pos = __instance.transform.position + worldOffset;
-            __instance.transform.position = pos;
+            __instance.transform.position += worldOffset;
         }
     }
 }

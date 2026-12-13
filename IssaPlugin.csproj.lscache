@@ -509,6 +509,7 @@ Patches/
  ItemUsagePatches.cs
  KnockoutProtectionNullRefPatch.cs
  LamborghiniSeatOffsetPatch.cs
+ LamborghiniSeatRestrictionPatch.cs
  LamborghiniWheelFrictionPatch.cs
  LockOnPatches.cs
  MatchSettingsSliderLimitPatches.cs

@@ -7,8 +7,10 @@ namespace IssaPlugin.Items
     {
         private Rigidbody _rb;
         private Transform _cartTransform;
+        private GolfCartMovement _movement;
 
-        private readonly List<Transform> _pivots = new List<Transform>();
+        private readonly List<Transform> _rearPivots = new List<Transform>();
+        private readonly List<Transform> _frontPivots = new List<Transform>();
         private float _pitch;
 
         private const float WheelRadius = 0.35f;
@@ -17,8 +19,9 @@ namespace IssaPlugin.Items
         {
             _rb = movement.GetComponent<Rigidbody>();
             _cartTransform = movement.transform;
+            _movement = movement;
 
-            var wheels = new List<Transform>();
+            var wheels = new List<(Transform t, bool isFront)>();
 
             foreach (Transform child in lamboModel.GetComponentsInChildren<Transform>(true))
             {
@@ -26,21 +29,20 @@ namespace IssaPlugin.Items
 
                 if (child.GetComponent<MeshRenderer>() != null)
                 {
-                    wheels.Add(child);
+                    wheels.Add((child, IsFrontWheel(child.name)));
                 }
                 else if (child.GetComponent<SkinnedMeshRenderer>() is SkinnedMeshRenderer smr)
                 {
                     ConvertSkinnedToStatic(child, smr);
-                    wheels.Add(child);
+                    wheels.Add((child, IsFrontWheel(child.name)));
                 }
             }
 
-            foreach (var wheel in wheels)
+            foreach (var (wheel, isFront) in wheels)
             {
                 var mf = wheel.GetComponent<MeshFilter>();
                 if (mf == null || mf.sharedMesh == null) continue;
 
-                // The mesh center in world space — this is where the wheel visually is.
                 Vector3 meshCenter = wheel.TransformPoint(mf.sharedMesh.bounds.center);
 
                 var pivot = new GameObject($"WheelPivot_{wheel.name}").transform;
@@ -50,16 +52,28 @@ namespace IssaPlugin.Items
 
                 wheel.SetParent(pivot, true);
 
-                _pivots.Add(pivot);
+                if (isFront)
+                    _frontPivots.Add(pivot);
+                else
+                    _rearPivots.Add(pivot);
 
                 IssaPluginPlugin.Log.LogInfo(
-                    $"[Lamborghini] WheelAnimator: pivot for '{wheel.name}' at {meshCenter}"
+                    $"[Lamborghini] WheelAnimator: {(isFront ? "front" : "rear")} pivot "
+                    + $"for '{wheel.name}' at {meshCenter}"
                 );
             }
 
             IssaPluginPlugin.Log.LogInfo(
-                $"[Lamborghini] WheelAnimator: created {_pivots.Count} wheel pivots"
+                $"[Lamborghini] WheelAnimator: {_frontPivots.Count} front, "
+                + $"{_rearPivots.Count} rear wheel pivots"
             );
+        }
+
+        // wheelfr.smd.012 = front right, .015 = front left
+        // wheelfr.smd.013 = back right,  .014 = back left
+        private static bool IsFrontWheel(string name)
+        {
+            return name.Contains(".012") || name.Contains(".015");
         }
 
         private static void ConvertSkinnedToStatic(Transform wheel, SkinnedMeshRenderer smr)
@@ -100,21 +114,37 @@ namespace IssaPlugin.Items
 
         private void Update()
         {
-            if (_rb == null || _pivots.Count == 0 || _cartTransform == null) return;
+            if (_rb == null || _cartTransform == null) return;
+            if (_frontPivots.Count == 0 && _rearPivots.Count == 0) return;
 
             float forwardSpeed = Vector3.Dot(_rb.linearVelocity, _cartTransform.forward);
             float degreesPerSecond = (forwardSpeed / WheelRadius) * Mathf.Rad2Deg;
             _pitch += degreesPerSecond * Time.deltaTime;
 
+            float steerAngle = 0f;
+            if (_movement != null)
+                steerAngle = _movement.SmoothedSteering * ModConfig.Lamborghini.MaxSteeringAngle.Value;
+
+            Quaternion spin = Quaternion.AngleAxis(_pitch, _cartTransform.right);
             Quaternion baseOrientation = Quaternion.LookRotation(
                 _cartTransform.forward, _cartTransform.up
             );
-            Quaternion spin = Quaternion.AngleAxis(_pitch, _cartTransform.right);
 
-            foreach (var pivot in _pivots)
+            Quaternion rearRot = spin * baseOrientation;
+
+            Quaternion steer = Quaternion.AngleAxis(steerAngle, _cartTransform.up);
+            Quaternion frontRot = steer * rearRot;
+
+            foreach (var pivot in _rearPivots)
             {
                 if (pivot == null) continue;
-                pivot.rotation = spin * baseOrientation;
+                pivot.rotation = rearRot;
+            }
+
+            foreach (var pivot in _frontPivots)
+            {
+                if (pivot == null) continue;
+                pivot.rotation = frontRot;
             }
         }
     }

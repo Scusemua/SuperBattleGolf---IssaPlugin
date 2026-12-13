@@ -22,14 +22,6 @@ namespace IssaPlugin
         public ConfigEntry<float> JumpSpeed { get; private set; }
         public ConfigEntry<float> Lifetime { get; private set; }
 
-        public ConfigEntry<float> ModelOffsetX { get; private set; }
-        public ConfigEntry<float> ModelOffsetY { get; private set; }
-        public ConfigEntry<float> ModelOffsetZ { get; private set; }
-
-        public ConfigEntry<float> SeatOffsetX { get; private set; }
-        public ConfigEntry<float> SeatOffsetY { get; private set; }
-        public ConfigEntry<float> SeatOffsetZ { get; private set; }
-
         public LamborghiniConfig(ConfigFile cfg, GlobalConfig global)
         {
             GiveKey = cfg.Bind(
@@ -42,7 +34,7 @@ namespace IssaPlugin
             MaxForwardSpeed = cfg.Bind(
                 Section,
                 "MaxForwardSpeed",
-                30f,
+                50f,
                 new ConfigDescription(
                     "Top forward speed of the Lamborghini (base golf cart is ~12).",
                     new AcceptableValueRange<float>(5f, 999f)
@@ -52,7 +44,7 @@ namespace IssaPlugin
             MaxBackwardSpeed = cfg.Bind(
                 Section,
                 "MaxBackwardSpeed",
-                12f,
+                20f,
                 new ConfigDescription(
                     "Top reverse speed of the Lamborghini (base golf cart is ~6).",
                     new AcceptableValueRange<float>(1f, 999f)
@@ -162,66 +154,17 @@ namespace IssaPlugin
                 )
             );
 
-            ModelOffsetX = cfg.Bind(
-                Section,
-                "ModelOffsetX",
-                0.4f,
-                new ConfigDescription(
-                    "Local X offset of the Lamborghini visual model relative to the cart root. " +
-                    "Positive = shift model right (moves driver seat left toward cart seat 0).",
-                    new AcceptableValueRange<float>(-3f, 3f)
-                )
-            );
+        }
 
-            ModelOffsetY = cfg.Bind(
-                Section,
-                "ModelOffsetY",
-                0.1f,
-                new ConfigDescription(
-                    "Local Y offset of the Lamborghini visual model. Positive = raise the car body around the player.",
-                    new AcceptableValueRange<float>(-3f, 3f)
-                )
-            );
-
-            ModelOffsetZ = cfg.Bind(
-                Section,
-                "ModelOffsetZ",
-                0f,
-                new ConfigDescription(
-                    "Local Z offset of the Lamborghini visual model. Positive = forward.",
-                    new AcceptableValueRange<float>(-3f, 3f)
-                )
-            );
-
-            SeatOffsetX = cfg.Bind(
-                Section,
-                "SeatOffsetX",
-                0f,
-                new ConfigDescription(
-                    "Local X offset for the seated player. Negative = shift player left toward driver seat.",
-                    new AcceptableValueRange<float>(-3f, 3f)
-                )
-            );
-
-            SeatOffsetY = cfg.Bind(
-                Section,
-                "SeatOffsetY",
-                -0.4f,
-                new ConfigDescription(
-                    "Local Y offset for the seated player. Negative = lower the player into the seat.",
-                    new AcceptableValueRange<float>(-3f, 3f)
-                )
-            );
-
-            SeatOffsetZ = cfg.Bind(
-                Section,
-                "SeatOffsetZ",
-                0.4f,
-                new ConfigDescription(
-                    "Local Z offset for the seated player. Positive = forward.",
-                    new AcceptableValueRange<float>(-3f, 3f)
-                )
-            );
+        public static UnityEngine.Vector3 GetSeatOffset(int seatIndex)
+        {
+            return seatIndex switch
+            {
+                0 => new UnityEngine.Vector3(0f, -0.4f, 0.4f),
+                1 => new UnityEngine.Vector3(0.7f, -0.4f, 0f),
+                4 => new UnityEngine.Vector3(0.45f, -0.7f, 0f),
+                _ => UnityEngine.Vector3.zero,
+            };
         }
     }
 }

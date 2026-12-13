@@ -29,12 +29,7 @@ namespace IssaPlugin.Items
             }
 
             var model = Object.Instantiate(prefab, cart.transform);
-            var cfg = ModConfig.Lamborghini;
-            model.transform.localPosition = new Vector3(
-                cfg.ModelOffsetX.Value,
-                cfg.ModelOffsetY.Value,
-                cfg.ModelOffsetZ.Value
-            );
+            model.transform.localPosition = new Vector3(0.4f, 0.1f, 0f);
             model.transform.localRotation = Quaternion.identity;
 
             StripPhysicsAndNetworkComponents(model);
