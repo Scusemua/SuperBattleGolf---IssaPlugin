@@ -1,16 +1,16 @@
 ManifestFileVersion: 0
 UnityVersion: 6000.3.10f1
-CRC: 1954625692
+CRC: 2440984240
 Hashes:
   AssetFileHash:
     serializedVersion: 2
-    Hash: caeceded2e154065f58adebb6a5e6ce0
+    Hash: cc88f100f93c7b473e3d85c1a52459cf
   TypeTreeHash:
     serializedVersion: 2
     Hash: 5a8cce00eebcad12dd14cf3a32c3a8ad
   IncrementalBuildHash:
     serializedVersion: 2
-    Hash: f383411b397943af306f5d51c5675c49
+    Hash: e5cca3a03cc7be6f86b58c1a5b362207
 HashAppended: 0
 ClassTypes:
 - Class: 1
@@ -172,6 +172,7 @@ Assets:
 - Assets/Assets/bowling_ball.dae
 - Assets/Assets/booby_trap_vfx.prefab
 - Assets/Assets/flamethrower_vfx.prefab
+- Assets/Assets/lambo_keys.prefab
 - Assets/Assets/harrier_tablet.prefab
 - Assets/Assets/cannon_icon.png
 - Assets/Assets/wall_icon.png

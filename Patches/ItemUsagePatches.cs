@@ -414,11 +414,10 @@ namespace IssaPlugin.Patches
                 float droppedScale = ItemRegistry.GetDefinition(slot.itemType)?.DroppedModelScale ?? 1f;
                 model.transform.localScale = Vector3.one * droppedScale;
 
-                var modelRb = model.GetComponent<Rigidbody>();
-                if (modelRb != null)
-                    Object.Destroy(modelRb);
+                foreach (var modelRb in model.GetComponentsInChildren<Rigidbody>(true))
+                    Object.DestroyImmediate(modelRb);
 
-                foreach (var col in model.GetComponentsInChildren<Collider>())
+                foreach (var col in model.GetComponentsInChildren<Collider>(true))
                     col.enabled = true;
 
                 // The model keeps the layer it was authored with in the asset bundle
@@ -442,11 +441,37 @@ namespace IssaPlugin.Patches
                 // so this ordering is about removing the log noise, not fixing the throw.
                 rb.isKinematic = false;
                 rb.useGravity = true;
+                rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
                 rb.linearVelocity = velocity;
                 rb.angularVelocity = angularVelocity;
             }
 
             go.SetActive(true);
+
+            // Detailed pre-spawn diagnostic
+            {
+                var diag = go.GetComponent<Rigidbody>();
+                var allCols = go.GetComponentsInChildren<Collider>(true);
+                int nonTrigger = 0;
+                foreach (var c in allCols)
+                    if (!c.isTrigger) nonTrigger++;
+                IssaPluginPlugin.Log.LogInfo(
+                    $"[DropDiag] PRE-SPAWN {slot.itemType}: "
+                    + $"rb={diag != null} kinematic={diag?.isKinematic} gravity={diag?.useGravity} "
+                    + $"totalColliders={allCols.Length} nonTrigger={nonTrigger} "
+                    + $"childCount={go.transform.childCount}"
+                );
+                foreach (var c in allCols)
+                {
+                    bool isRoot = c.gameObject == go;
+                    IssaPluginPlugin.Log.LogInfo(
+                        $"[DropDiag]   {(isRoot ? "ROOT" : c.gameObject.name)}: "
+                        + $"{c.GetType().Name} trigger={c.isTrigger} enabled={c.enabled} "
+                        + $"layer={c.gameObject.layer} bounds={c.bounds.size}"
+                    );
+                }
+            }
+
             NetworkServer.Spawn(go);
 
             LogDroppedItemPhysics(go, slot.itemType);
@@ -491,6 +516,10 @@ namespace IssaPlugin.Patches
                         + $"Hittables={ls.HittablesLayer} Default=0 | "
                         + $"Items-vs-Player collide="
                         + $"{!Physics.GetIgnoreLayerCollision(ls.ItemsLayer, ls.PlayerLayer)} | "
+                        + $"Items-vs-Terrain collide="
+                        + $"{!Physics.GetIgnoreLayerCollision(ls.ItemsLayer, ls.TerrainLayer)} | "
+                        + $"Items-vs-Default collide="
+                        + $"{!Physics.GetIgnoreLayerCollision(ls.ItemsLayer, 0)} | "
                         + $"Default-vs-Player collide="
                         + $"{!Physics.GetIgnoreLayerCollision(0, ls.PlayerLayer)}"
                 );

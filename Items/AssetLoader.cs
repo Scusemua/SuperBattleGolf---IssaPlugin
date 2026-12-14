@@ -777,6 +777,11 @@ namespace IssaPlugin.Items
                     "lamborghini.prefab",
                     optional: true
                 ),
+                HandheldPrefab(
+                    p => LamborghiniHeldPrefab = p,
+                    "lambo_keys.prefab",
+                    optional: true
+                ),
                 // ── First Place Star ──────────────────────────────────────────
                 LocalVfxPrefab(p => GoldStarPrefab = p, "gold_star.prefab"),
                 // ── Cannon ────────────────────────────────────────
@@ -882,16 +887,8 @@ namespace IssaPlugin.Items
                 StripNetworkComponents(LamborghiniPrefab);
                 foreach (var rb in LamborghiniPrefab.GetComponentsInChildren<Rigidbody>(true))
                     Object.DestroyImmediate(rb);
-
-                LamborghiniHeldPrefab = Object.Instantiate(LamborghiniPrefab);
-                LamborghiniHeldPrefab.name = "LamborghiniHeld";
-                LamborghiniHeldPrefab.transform.localScale = Vector3.one * 0.05f;
-                LamborghiniHeldPrefab.SetActive(false);
-                Object.DontDestroyOnLoad(LamborghiniHeldPrefab);
-
-                foreach (var col in LamborghiniHeldPrefab.GetComponentsInChildren<Collider>(true))
-                    Object.DestroyImmediate(col);
             }
+
         }
 
         // ─────────────────────────────────────────────────────────────────────

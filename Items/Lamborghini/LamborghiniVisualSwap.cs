@@ -25,6 +25,7 @@ namespace IssaPlugin.Items
             new Color(0.00f, 0.85f, 0.85f),  // Cyan
             new Color(0.00f, 0.40f, 0.25f),  // Dark Emerald
             new Color(0.357f, 0.173f, 0.502f),  // Viola 30
+            new Color(1.00f, 0.75f, 0.80f),  // Light Pink
         };
 
         private static readonly FieldInfo FrontLeft =
@@ -84,6 +85,8 @@ namespace IssaPlugin.Items
                         mat.color = color;
                         if (mat.HasProperty("_BaseColor"))
                             mat.SetColor("_BaseColor", color);
+                        if (mat.HasProperty("_Metallic"))
+                            mat.SetFloat("_Metallic", ModConfig.Lamborghini.PaintMetallic.Value);
                     }
                 }
             }

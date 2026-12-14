@@ -27,19 +27,32 @@ namespace IssaPlugin.Items
             bool fromRemoteClient =
                 conn != null && conn != NetworkServer.localConnection;
 
-            if (fromRemoteClient)
+            // Anti-cheat validation for remote clients only.
+            //
+            // The client's OnUse calls DecrementAndRemove (which goes through
+            // base-game [Command]s) and then sends this spawn message. The
+            // Command may arrive at the server before or after this message,
+            // so the slot can hold the Lambo OR be already empty. Both are
+            // valid — only reject if the slot holds a *different* item.
+            //
+            // On the host, consumption is synchronous and always wins the
+            // race, so the slot is already empty; skip validation entirely
+            // (same pattern as GolfCartLauncherNetworkBridge).
+            if (fromRemoteClient && inventory != null)
             {
-                if (
-                    inventory == null
-                    || ItemRegistry.GetItemTypeAtSlot(inventory, equippedSlotIndex)
-                        != ItemRegistry.LamborghiniItemType
-                )
+                var slotType = ItemRegistry.GetItemTypeAtSlot(inventory, equippedSlotIndex);
+                if (slotType != ItemRegistry.LamborghiniItemType
+                    && slotType != ItemType.None)
                 {
                     IssaPluginPlugin.Log.LogWarning(
                         "[Lamborghini] Spawn request from a player without the item."
                     );
                     return;
                 }
+
+                // If the Command hasn't arrived yet, consume server-side.
+                if (slotType == ItemRegistry.LamborghiniItemType)
+                    ItemHelper.ConsumeItemAtSlot(inventory, equippedSlotIndex);
             }
 
             var prefab = GameManager.GolfCartSettings?.Prefab;

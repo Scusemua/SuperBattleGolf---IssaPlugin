@@ -22,6 +22,8 @@ namespace IssaPlugin
         public ConfigEntry<float> JumpSpeed { get; private set; }
         public ConfigEntry<float> Lifetime { get; private set; }
 
+        public ConfigEntry<float> PaintMetallic { get; private set; }
+
         public ConfigEntry<float> TurboFuel { get; private set; }
         public ConfigEntry<float> TurboBoostForce { get; private set; }
         public ConfigEntry<float> TurboMaxSpeed { get; private set; }
@@ -155,6 +157,16 @@ namespace IssaPlugin
                 new ConfigDescription(
                     "Seconds the Lamborghini survives before the server despawns it. 0 = persists until hole end.",
                     new AcceptableValueRange<float>(0f, 600f)
+                )
+            );
+
+            PaintMetallic = cfg.Bind(
+                Section,
+                "PaintMetallic",
+                0.6f,
+                new ConfigDescription(
+                    "Metallic property of the car body paint. 0 = matte, 1 = fully metallic.",
+                    new AcceptableValueRange<float>(0f, 1f)
                 )
             );
 
