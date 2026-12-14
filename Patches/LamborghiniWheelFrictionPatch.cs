@@ -161,6 +161,17 @@ namespace IssaPlugin.Items
             if (!NetworkServer.active) return;
             if (!marker.ServerTurboActive) return;
 
+            // If the driver disconnected or exited, clear turbo server-side.
+            if (cart.passengers == null || cart.passengers.Count == 0
+                || cart.passengers[0] == null)
+            {
+                marker.ServerTurboActive = false;
+                NetworkServer.SendToAll(
+                    new LamborghiniTurboStopMessage { CartNetId = cart.netId }
+                );
+                return;
+            }
+
             var rb = movement.GetComponent<Rigidbody>();
             if (rb == null || rb.IsSleeping()) return;
 
