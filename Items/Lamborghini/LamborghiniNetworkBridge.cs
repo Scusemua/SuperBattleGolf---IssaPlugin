@@ -156,6 +156,13 @@ namespace IssaPlugin.Items
             var marker = identity.GetComponent<LamborghiniMarker>();
             if (marker == null) return;
 
+            var cart = identity.GetComponent<GolfCartInfo>();
+            if (cart == null) return;
+            var player = conn?.identity?.GetComponent<PlayerInfo>();
+            if (player == null) return;
+            var seat = player.ActiveGolfCartSeat;
+            if (!seat.IsValid() || seat.golfCart != cart || seat.seat != 0) return;
+
             marker.ServerTurboActive = false;
             NetworkServer.SendToAll(msg);
         }

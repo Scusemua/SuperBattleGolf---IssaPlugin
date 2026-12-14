@@ -167,7 +167,7 @@ namespace IssaPlugin.Items
             var cfg = ModConfig.Lamborghini;
             float currentSpeed = Vector3.Dot(rb.linearVelocity, movement.transform.forward);
             float maxSpeed = cfg.TurboMaxSpeed.Value;
-            float speedRatio = Mathf.Clamp01(currentSpeed / maxSpeed);
+            float speedRatio = Mathf.Clamp01(Mathf.Max(0f, currentSpeed) / maxSpeed);
 
             float turboForce = cfg.TurboBoostForce.Value * (1f - speedRatio);
             rb.AddForce(movement.transform.forward * turboForce, ForceMode.Force);
