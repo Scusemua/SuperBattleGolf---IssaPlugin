@@ -154,6 +154,11 @@ Pick a player, including yourself. A sphere spawns nearby and chases them along 
 
 A club, bat, bullet, golf cart, blast, or black hole knocks it off the chase and sends it tumbling. Each knock makes the next chase faster. By default, leaving range during the countdown cancels the blast and it comes after you again.
 
+### 🏎️ Lamborghini
+Use it and a sports car spawns in front of you. It is faster, grippier, and more planted than a regular golf cart. Other players can hop in as passengers. The vehicle lasts until the hole ends.
+
+Top speed, acceleration, steering angle, friction, and center of mass are all configurable.
+
 ---
 
 ## Installation
@@ -503,6 +508,10 @@ Assets used in the project:
 
 -   "Pokémon Voltorb Fanart [Toon-Shader]" \
     (https://skfb.ly/6WTEJ) by Kafu Design 
+    Licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+
+-   "Car Keys" \
+    (https://skfb.ly/orB8M) by sejo2001 
     Licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
 
 ---

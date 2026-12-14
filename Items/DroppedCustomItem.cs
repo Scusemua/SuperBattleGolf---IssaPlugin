@@ -100,7 +100,8 @@ namespace IssaPlugin.Items
             model.transform.SetParent(transform, false);
             model.transform.localPosition = Vector3.zero;
             model.transform.localRotation = Quaternion.identity;
-            model.transform.localScale = Vector3.one;
+            float droppedScale = ItemRegistry.GetDefinition(ItemType)?.DroppedModelScale ?? 1f;
+            model.transform.localScale = Vector3.one * droppedScale;
 
             // Colliders disabled — physics is server-authoritative; clients only need visuals.
             foreach (var col in model.GetComponentsInChildren<Collider>())

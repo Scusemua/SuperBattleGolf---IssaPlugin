@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using HarmonyLib;
 using IssaPlugin.Network;
 using Mirror;
 using UnityEngine;
@@ -173,7 +172,7 @@ namespace IssaPlugin.Items
             // velocity would hand a moving cart to a client mid-flight.
             bool ownedByRemoteRider = false;
             if (joyride)
-                ownedByRemoteRider = ServerSeatShooter(cart, shooter);
+                ownedByRemoteRider = GolfCartHelper.ServerSeatPlayer(cart, shooter, "GolfCartLauncher");
 
             ServerApplyLaunchImpulse(cart, direction, joyride);
 
@@ -270,62 +269,6 @@ namespace IssaPlugin.Items
         }
 
         /// <summary>
-        /// Puts the shooter in the launched cart's driver seat (Joyride mode).
-        ///
-        /// Uses the base game's own GolfCartInfo.ServerTryAssignPassengerToSeat — the
-        /// same method a player entering a parked cart goes through — so seat state,
-        /// network authority and the driver's input mode are all set up exactly as the
-        /// game expects. It is private, hence the cached reflection.
-        ///
-        /// The driver-seat RESERVATION path (ServerReserveDriverSeatPreNetworkSpawn) is
-        /// deliberately not used: it validates a base-game item-use hash that a custom
-        /// item never registers, so GolfCartInfo.OnStartClient would destroy the cart,
-        /// and it also schedules the "destroy if nobody boards" timer.
-        ///
-        /// fromReservation is false so the cart is NOT teleported back to the player —
-        /// it stays where it spawned, in front of them, and they are placed into it.
-        /// </summary>
-        /// <returns>
-        /// True when the seated rider is a REMOTE client that now owns the cart's
-        /// physics, meaning the launch velocity has to be applied on their machine.
-        /// </returns>
-        private static bool ServerSeatShooter(GolfCartInfo cart, PlayerInfo shooter)
-        {
-            if (AssignPassengerToSeatMethod == null)
-            {
-                IssaPluginPlugin.Log.LogWarning(
-                    "[GolfCartLauncher] GolfCartInfo.ServerTryAssignPassengerToSeat not found; "
-                        + "launching without a rider."
-                );
-                return false;
-            }
-
-            try
-            {
-                object result = AssignPassengerToSeatMethod.Invoke(
-                    cart,
-                    new object[] { shooter, DriverSeatIndex, false }
-                );
-
-                if (result is bool seated && !seated)
-                    return false;
-
-                // Seating seat 0 gives a non-host driver client authority over the cart
-                // (see GolfCartInfo.ServerTryAssignPassengerToSeat).
-                return shooter.connectionToClient != NetworkServer.localConnection;
-            }
-            catch (System.Exception ex)
-            {
-                // Never let a reflection failure take down the launch: the cart is
-                // already spawned, so the shot still happens, just without the rider.
-                IssaPluginPlugin.Log.LogError(
-                    $"[GolfCartLauncher] Failed to seat the shooter in the launched cart: {ex}"
-                );
-                return false;
-            }
-        }
-
-        /// <summary>
         /// Applies the launch velocity to a cart this client owns. Registered as the
         /// GolfCartJoyrideLaunchMessage handler in NetworkManagerPatches.
         /// </summary>
@@ -355,12 +298,6 @@ namespace IssaPlugin.Items
             if (cart.GetComponent<LaunchedGolfCartSettler>() == null)
                 cart.gameObject.AddComponent<LaunchedGolfCartSettler>().Initialize(cart);
         }
-
-        /// <summary>Driver is always seat 0 (see GolfCartInfo.ServerTryAssignPassengerToSeat).</summary>
-        private const int DriverSeatIndex = 0;
-
-        private static readonly System.Reflection.MethodInfo AssignPassengerToSeatMethod =
-            AccessTools.Method(typeof(GolfCartInfo), "ServerTryAssignPassengerToSeat");
 
         private static bool IsFinite(Vector3 v) =>
             !float.IsNaN(v.x)
