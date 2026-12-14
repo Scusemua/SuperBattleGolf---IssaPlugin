@@ -17,8 +17,13 @@ namespace IssaPlugin
         public ConfigEntry<float> SteeringTorque { get; private set; }
         public ConfigEntry<float> SidewaysFrictionStiffness { get; private set; }
         public ConfigEntry<float> ForwardFrictionStiffness { get; private set; }
+        public ConfigEntry<float> SuspensionDistance { get; private set; }
+        public ConfigEntry<float> SuspensionSpring { get; private set; }
+        public ConfigEntry<float> SuspensionDamper { get; private set; }
         public ConfigEntry<float> Mass { get; private set; }
         public ConfigEntry<float> CenterOfMassY { get; private set; }
+        public ConfigEntry<float> CenterOfMassZ { get; private set; }
+        public ConfigEntry<float> AirborneBrakeTorque { get; private set; }
         public ConfigEntry<float> JumpSpeed { get; private set; }
         public ConfigEntry<float> Lifetime { get; private set; }
 
@@ -112,10 +117,44 @@ namespace IssaPlugin
             ForwardFrictionStiffness = cfg.Bind(
                 Section,
                 "ForwardFrictionStiffness",
-                1.0f,
+                2.0f,
                 new ConfigDescription(
-                    "Forward friction stiffness (base is ~1.0).",
+                    "Forward friction stiffness. Higher = more traction, less wheelspin. " +
+                    "Values below ~1.5 cause constant wheelspin; above ~3 the wheels grip hard.",
                     new AcceptableValueRange<float>(0.1f, 10f)
+                )
+            );
+
+            SuspensionDistance = cfg.Bind(
+                Section,
+                "SuspensionDistance",
+                0.35f,
+                new ConfigDescription(
+                    "WheelCollider suspension travel in metres. " +
+                    "Base cart is ~0.10. Higher = wheels stay grounded over bumps.",
+                    new AcceptableValueRange<float>(0.05f, 1.5f)
+                )
+            );
+
+            SuspensionSpring = cfg.Bind(
+                Section,
+                "SuspensionSpring",
+                35000f,
+                new ConfigDescription(
+                    "Suspension spring force. Higher = stiffer ride, less body roll. " +
+                    "Should scale with Mass — roughly 25-40x mass for a sporty feel.",
+                    new AcceptableValueRange<float>(1000f, 200000f)
+                )
+            );
+
+            SuspensionDamper = cfg.Bind(
+                Section,
+                "SuspensionDamper",
+                4500f,
+                new ConfigDescription(
+                    "Suspension damper force. Higher = less bouncing after bumps. " +
+                    "Roughly 10-15% of spring for critical damping.",
+                    new AcceptableValueRange<float>(100f, 50000f)
                 )
             );
 
@@ -133,10 +172,30 @@ namespace IssaPlugin
             CenterOfMassY = cfg.Bind(
                 Section,
                 "CenterOfMassY",
-                -1.0f,
+                -0.5f,
                 new ConfigDescription(
-                    "Local Y offset of the center of mass. Lower = more planted, less tippy.",
+                    "Local Y offset of the center of mass. Lower = more planted, less tippy. Very low values (< -1) can cause asymmetric suspension loading.",
                     new AcceptableValueRange<float>(-5f, 2f)
+                )
+            );
+
+            CenterOfMassZ = cfg.Bind(
+                Section,
+                "CenterOfMassZ",
+                0.3f,
+                new ConfigDescription(
+                    "Local Z offset of the center of mass. Positive = forward, shifts weight onto front axle for better front grip and less rear wheelspin.",
+                    new AcceptableValueRange<float>(-2f, 2f)
+                )
+            );
+
+            AirborneBrakeTorque = cfg.Bind(
+                Section,
+                "AirborneBrakeTorque",
+                200f,
+                new ConfigDescription(
+                    "Brake torque applied to airborne wheels to bleed off spin. Prevents wheels from re-contacting the ground at extreme RPMs and instantly losing traction.",
+                    new AcceptableValueRange<float>(0f, 2000f)
                 )
             );
 

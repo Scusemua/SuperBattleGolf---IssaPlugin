@@ -66,7 +66,7 @@ namespace IssaPlugin.Items
             ApplyColor(model, colorIndex);
 
             if (AllRenderersField != null)
-                AllRenderersField.SetValue(cart, model.GetComponentsInChildren<MeshRenderer>());
+                AllRenderersField.SetValue(cart, new MeshRenderer[0]);
 
             return model;
         }

@@ -74,8 +74,12 @@ namespace IssaPlugin.Items
 
             MaxForwardSpeedProp?.SetValue(cloned, cfg.MaxForwardSpeed.Value);
             MaxBackwardSpeedProp?.SetValue(cloned, cfg.MaxBackwardSpeed.Value);
-            AccelerationTorqueProp?.SetValue(cloned, cfg.AccelerationTorque.Value);
-            MaxBackwardAccelerationTorqueProp?.SetValue(cloned, cfg.AccelerationTorque.Value);
+            // Wheel torque must stay below what the friction curve can transmit,
+            // otherwise the wheels spin freely (fwdSlip ≈ 1.0) and stiffness is
+            // irrelevant. With 4 wheels sharing the load, 500 Nm each = 2000 Nm total,
+            // which is about what the grip can handle at ~3000 N normal force per wheel.
+            AccelerationTorqueProp?.SetValue(cloned, 500f);
+            MaxBackwardAccelerationTorqueProp?.SetValue(cloned, 400f);
             MaxSteeringAngleProp?.SetValue(cloned, cfg.MaxSteeringAngle.Value);
             SteeringSensitivityProp?.SetValue(cloned, cfg.SteeringSensitivity.Value);
 
@@ -90,6 +94,7 @@ namespace IssaPlugin.Items
 
             var com = cloned.LocalCenterOfMass;
             com.y = cfg.CenterOfMassY.Value;
+            com.z = cfg.CenterOfMassZ.Value;
             CenterOfMassProp?.SetValue(cloned, com);
 
             SettingsField.SetValue(movement, cloned);
