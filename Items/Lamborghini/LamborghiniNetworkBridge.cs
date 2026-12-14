@@ -87,10 +87,15 @@ namespace IssaPlugin.Items
                     + $"player.CanEnterGolfCart={player.CanEnterGolfCart()}"
             );
 
-            LamborghiniVisualSwap.ApplyFull(cart);
+            byte colorIndex = LamborghiniVisualSwap.PickRandomColorIndex();
+            LamborghiniVisualSwap.ApplyFull(cart, colorIndex);
 
             NetworkServer.SendToAll(
-                new LamborghiniApplyVisualsMessage { CartNetId = cart.netId }
+                new LamborghiniApplyVisualsMessage
+                {
+                    CartNetId = cart.netId,
+                    ColorIndex = colorIndex,
+                }
             );
 
             float lifetime = ModConfig.Lamborghini.Lifetime.Value;
@@ -101,6 +106,74 @@ namespace IssaPlugin.Items
 
             _serverSpawnedLamborghinis.RemoveAll(c => c == null);
             _serverSpawnedLamborghinis.Add(cart.gameObject);
+        }
+
+        // ================================================================
+        //  Turbo VFX — server relays start/stop to all clients
+        // ================================================================
+
+        public static void ServerHandleTurboStart(
+            NetworkConnectionToClient conn,
+            LamborghiniTurboStartMessage msg
+        )
+        {
+            if (!NetworkServer.active) return;
+            if (!NetworkServer.spawned.TryGetValue(msg.CartNetId, out var identity)) return;
+            var marker = identity.GetComponent<LamborghiniMarker>();
+            if (marker == null) return;
+
+            var cart = identity.GetComponent<GolfCartInfo>();
+            if (cart == null) return;
+            var player = conn?.identity?.GetComponent<PlayerInfo>();
+            if (player == null) return;
+            var seat = player.ActiveGolfCartSeat;
+            if (!seat.IsValid() || seat.golfCart != cart || seat.seat != 0) return;
+
+            marker.ServerTurboActive = true;
+            NetworkServer.SendToAll(msg);
+        }
+
+        public static void ServerHandleTurboStop(
+            NetworkConnectionToClient conn,
+            LamborghiniTurboStopMessage msg
+        )
+        {
+            if (!NetworkServer.active) return;
+            if (!NetworkServer.spawned.TryGetValue(msg.CartNetId, out var identity)) return;
+            var marker = identity.GetComponent<LamborghiniMarker>();
+            if (marker == null) return;
+
+            marker.ServerTurboActive = false;
+            NetworkServer.SendToAll(msg);
+        }
+
+        public static void HandleTurboStartClient(LamborghiniTurboStartMessage msg)
+        {
+            if (!NetworkClient.spawned.TryGetValue(msg.CartNetId, out var identity)) return;
+            var marker = identity.GetComponent<LamborghiniMarker>();
+            if (marker == null || marker.LamboModel == null) return;
+            if (marker.TurboVfxInstance != null) return;
+
+            if (AssetLoader.JetpackParticlePrefab == null) return;
+
+            marker.TurboVfxInstance = Object.Instantiate(AssetLoader.JetpackParticlePrefab);
+            marker.TurboVfxInstance.transform.SetParent(marker.LamboModel.transform, false);
+            marker.TurboVfxInstance.transform.localPosition = new Vector3(0f, 0.3f, -1.5f);
+            marker.TurboVfxInstance.transform.localRotation =
+                Quaternion.Euler(90f, 0f, 0f);
+            marker.TurboVfxInstance.SetActive(true);
+        }
+
+        public static void HandleTurboStopClient(LamborghiniTurboStopMessage msg)
+        {
+            if (!NetworkClient.spawned.TryGetValue(msg.CartNetId, out var identity)) return;
+            var marker = identity.GetComponent<LamborghiniMarker>();
+            if (marker == null) return;
+            if (marker.TurboVfxInstance != null)
+            {
+                Object.Destroy(marker.TurboVfxInstance);
+                marker.TurboVfxInstance = null;
+            }
         }
 
         private static void ServerDestroyAll()

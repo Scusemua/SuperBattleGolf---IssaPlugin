@@ -22,6 +22,10 @@ namespace IssaPlugin
         public ConfigEntry<float> JumpSpeed { get; private set; }
         public ConfigEntry<float> Lifetime { get; private set; }
 
+        public ConfigEntry<float> TurboFuel { get; private set; }
+        public ConfigEntry<float> TurboBoostForce { get; private set; }
+        public ConfigEntry<float> TurboMaxSpeed { get; private set; }
+
         public LamborghiniConfig(ConfigFile cfg, GlobalConfig global)
         {
             GiveKey = cfg.Bind(
@@ -151,6 +155,36 @@ namespace IssaPlugin
                 new ConfigDescription(
                     "Seconds the Lamborghini survives before the server despawns it. 0 = persists until hole end.",
                     new AcceptableValueRange<float>(0f, 600f)
+                )
+            );
+
+            TurboFuel = cfg.Bind(
+                Section,
+                "TurboFuel",
+                5f,
+                new ConfigDescription(
+                    "Seconds of turbo boost fuel available per Lamborghini. Hold Shift while driving to use.",
+                    new AcceptableValueRange<float>(0f, 60f)
+                )
+            );
+
+            TurboBoostForce = cfg.Bind(
+                Section,
+                "TurboBoostForce",
+                15000f,
+                new ConfigDescription(
+                    "Force applied in the car's forward direction while turbo is active.",
+                    new AcceptableValueRange<float>(0f, 100000f)
+                )
+            );
+
+            TurboMaxSpeed = cfg.Bind(
+                Section,
+                "TurboMaxSpeed",
+                80f,
+                new ConfigDescription(
+                    "Maximum speed the turbo can push the car to. Beyond this speed turbo force tapers off.",
+                    new AcceptableValueRange<float>(10f, 999f)
                 )
             );
 

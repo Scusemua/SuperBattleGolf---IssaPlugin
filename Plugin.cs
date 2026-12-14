@@ -105,6 +105,7 @@ namespace IssaPlugin
             gameObject.AddComponent<RocketTetherOverlay>();
             gameObject.AddComponent<UfoAbductionOverlay>();
             gameObject.AddComponent<JetpackOverlay>();
+            gameObject.AddComponent<LamborghiniTurboOverlay>();
             gameObject.AddComponent<TeleporterOverlay>();
             gameObject.AddComponent<SpinachOverlay>();
             gameObject.AddComponent<FirstPlaceStarOverlay>();

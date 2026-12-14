@@ -15,6 +15,7 @@ namespace IssaPlugin.Items
 
         public override int MaxUses => 1;
         public override float HeldModelScale => 0.05f;
+        public override float DroppedModelScale => 0.05f;
         public override float DefaultPoolWeight => 3f;
 
         public override Key GiveKey => ModConfig.Lamborghini.GiveKey.Value;

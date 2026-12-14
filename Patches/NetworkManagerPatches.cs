@@ -2102,8 +2102,24 @@ namespace IssaPlugin.Patches
             Reader<LamborghiniApplyVisualsMessage>.read =
                 LamborghiniMessageSerialization.ReadApplyVisuals;
 
+            Writer<LamborghiniTurboStartMessage>.write =
+                LamborghiniMessageSerialization.WriteTurboStart;
+            Reader<LamborghiniTurboStartMessage>.read =
+                LamborghiniMessageSerialization.ReadTurboStart;
+
+            Writer<LamborghiniTurboStopMessage>.write =
+                LamborghiniMessageSerialization.WriteTurboStop;
+            Reader<LamborghiniTurboStopMessage>.read =
+                LamborghiniMessageSerialization.ReadTurboStop;
+
             NetworkClient.RegisterHandler<LamborghiniApplyVisualsMessage>(
                 LamborghiniVisualSwap.HandleApplyVisuals
+            );
+            NetworkClient.RegisterHandler<LamborghiniTurboStartMessage>(
+                LamborghiniNetworkBridge.HandleTurboStartClient
+            );
+            NetworkClient.RegisterHandler<LamborghiniTurboStopMessage>(
+                LamborghiniNetworkBridge.HandleTurboStopClient
             );
 
             if (NetworkServer.active)
@@ -2112,6 +2128,12 @@ namespace IssaPlugin.Patches
                     (conn, msg) =>
                         GetBridge<LamborghiniNetworkBridge>(conn)
                             ?.ServerHandleSpawnRequest(conn, msg)
+                );
+                NetworkServer.RegisterHandler<LamborghiniTurboStartMessage>(
+                    LamborghiniNetworkBridge.ServerHandleTurboStart
+                );
+                NetworkServer.RegisterHandler<LamborghiniTurboStopMessage>(
+                    LamborghiniNetworkBridge.ServerHandleTurboStop
                 );
             }
         }

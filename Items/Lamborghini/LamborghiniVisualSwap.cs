@@ -11,6 +11,22 @@ namespace IssaPlugin.Items
         private static readonly FieldInfo AllRenderersField =
             AccessTools.Field(typeof(GolfCartInfo), "allRenderers");
 
+        private static readonly Color[] CarColors = new[]
+        {
+            new Color(0.85f, 0.12f, 0.12f),  // Red
+            new Color(0.10f, 0.10f, 0.90f),  // Blue
+            new Color(0.10f, 0.75f, 0.15f),  // Green
+            new Color(0.95f, 0.95f, 0.95f),  // White
+            new Color(0.08f, 0.08f, 0.08f),  // Black
+            new Color(0.55f, 0.10f, 0.80f),  // Purple
+            new Color(1.00f, 0.40f, 0.70f),  // Pink
+            new Color(1.00f, 0.65f, 0.00f),  // Orange
+            new Color(1.00f, 0.85f, 0.00f),  // Yellow
+            new Color(0.00f, 0.85f, 0.85f),  // Cyan
+            new Color(0.00f, 0.40f, 0.25f),  // Dark Emerald
+            new Color(0.357f, 0.173f, 0.502f),  // Viola 30
+        };
+
         private static readonly FieldInfo FrontLeft =
             AccessTools.Field(typeof(GolfCartMovement), "frontLeftWheelCollider");
         private static readonly FieldInfo FrontRight =
@@ -20,7 +36,10 @@ namespace IssaPlugin.Items
         private static readonly FieldInfo BackRight =
             AccessTools.Field(typeof(GolfCartMovement), "backRightWheelCollider");
 
-        public static GameObject Apply(GolfCartInfo cart)
+        public static byte PickRandomColorIndex() =>
+            (byte)Random.Range(0, CarColors.Length);
+
+        public static GameObject Apply(GolfCartInfo cart, byte colorIndex)
         {
             if (cart == null)
                 return null;
@@ -43,11 +62,31 @@ namespace IssaPlugin.Items
 
             StripNetworkComponents(model);
             SetupColliders(model, cart.Movement);
+            ApplyColor(model, colorIndex);
 
             if (AllRenderersField != null)
                 AllRenderersField.SetValue(cart, new MeshRenderer[0]);
 
             return model;
+        }
+
+        private static void ApplyColor(GameObject model, byte colorIndex)
+        {
+            if (colorIndex >= CarColors.Length) return;
+            var color = CarColors[colorIndex];
+
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>(true))
+            {
+                foreach (var mat in renderer.materials)
+                {
+                    if (mat.name.StartsWith("CARSKIN_SKIN1"))
+                    {
+                        mat.color = color;
+                        if (mat.HasProperty("_BaseColor"))
+                            mat.SetColor("_BaseColor", color);
+                    }
+                }
+            }
         }
 
         private static void StripNetworkComponents(GameObject root)
@@ -88,7 +127,7 @@ namespace IssaPlugin.Items
             );
         }
 
-        public static void ApplyFull(GolfCartInfo cart)
+        public static void ApplyFull(GolfCartInfo cart, byte colorIndex)
         {
             if (cart.GetComponent<LamborghiniMarker>() != null)
                 return;
@@ -116,8 +155,10 @@ namespace IssaPlugin.Items
             };
             marker.CustomForwardFriction = fwd;
             marker.CustomSidewaysFriction = side;
+            marker.TurboFuelMax = cfg.TurboFuel.Value;
+            marker.TurboFuelRemaining = cfg.TurboFuel.Value;
 
-            marker.LamboModel = Apply(cart);
+            marker.LamboModel = Apply(cart, colorIndex);
 
             if (marker.LamboModel != null && cart.Movement != null)
             {
@@ -133,17 +174,17 @@ namespace IssaPlugin.Items
                 var cart = identity.GetComponent<GolfCartInfo>();
                 if (cart != null)
                 {
-                    ApplyFull(cart);
+                    ApplyFull(cart, msg.ColorIndex);
                     return;
                 }
             }
 
             IssaPluginPlugin.Instance.StartCoroutine(
-                WaitForSpawnThenApply(msg.CartNetId)
+                WaitForSpawnThenApply(msg.CartNetId, msg.ColorIndex)
             );
         }
 
-        private static IEnumerator WaitForSpawnThenApply(uint netId)
+        private static IEnumerator WaitForSpawnThenApply(uint netId, byte colorIndex)
         {
             float waited = 0f;
             NetworkIdentity identity = null;
@@ -166,7 +207,7 @@ namespace IssaPlugin.Items
 
             var cart = identity.GetComponent<GolfCartInfo>();
             if (cart != null)
-                ApplyFull(cart);
+                ApplyFull(cart, colorIndex);
         }
     }
 }

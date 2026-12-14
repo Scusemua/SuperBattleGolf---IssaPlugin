@@ -467,6 +467,7 @@ Overlays/
  HitNotificationOverlay.cs
  ItemWarningOverlay.cs
  JetpackOverlay.cs
+ LamborghiniTurboOverlay.cs
  LightFader.cs
  LowGravityOverlay.cs
  MenuCursor.cs

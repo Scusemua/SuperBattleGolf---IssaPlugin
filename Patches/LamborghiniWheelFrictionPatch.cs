@@ -1,6 +1,8 @@
 using System.Reflection;
 using HarmonyLib;
+using Mirror;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace IssaPlugin.Items
 {
@@ -36,6 +38,7 @@ namespace IssaPlugin.Items
 
             ApplyBoost(__instance, marker);
             ApplySteeringBoost(__instance, marker);
+            ApplyTurbo(__instance, marker);
         }
 
         private static void ApplyFriction(WheelCollider wheel, LamborghiniMarker marker)
@@ -93,6 +96,81 @@ namespace IssaPlugin.Items
             float boostForce = cfg.AccelerationTorque.Value * (1f - speedRatio);
             Vector3 force = movement.transform.forward * forwardInput * boostForce;
             rb.AddForce(force, ForceMode.Force);
+        }
+
+        private static void ApplyTurbo(GolfCartMovement movement, LamborghiniMarker marker)
+        {
+            if (marker.TurboFuelMax <= 0f) return;
+
+            var cart = movement.GolfCartInfo;
+            if (cart == null) return;
+
+            // Local client: handle input, fuel drain, and send start/stop messages
+            var localPlayer = GameManager.LocalPlayerInfo;
+            if (localPlayer != null)
+            {
+                var seat = localPlayer.ActiveGolfCartSeat;
+                bool isLocalDriver = seat.IsValid() && seat.golfCart == cart && seat.seat == 0;
+
+                if (isLocalDriver)
+                {
+                    bool shiftHeld = Keyboard.current != null
+                        && (Keyboard.current.leftShiftKey.isPressed
+                            || Keyboard.current.rightShiftKey.isPressed);
+
+                    bool wantTurbo = shiftHeld && marker.TurboFuelRemaining > 0f;
+
+                    if (wantTurbo && !marker.TurboActive)
+                    {
+                        marker.TurboActive = true;
+                        NetworkClient.Send(
+                            new LamborghiniTurboStartMessage { CartNetId = cart.netId }
+                        );
+                    }
+                    else if (!wantTurbo && marker.TurboActive)
+                    {
+                        marker.TurboActive = false;
+                        NetworkClient.Send(
+                            new LamborghiniTurboStopMessage { CartNetId = cart.netId }
+                        );
+                    }
+
+                    if (marker.TurboActive)
+                    {
+                        marker.TurboFuelRemaining -= Time.deltaTime;
+                        if (marker.TurboFuelRemaining <= 0f)
+                        {
+                            marker.TurboFuelRemaining = 0f;
+                            marker.TurboActive = false;
+                            NetworkClient.Send(
+                                new LamborghiniTurboStopMessage { CartNetId = cart.netId }
+                            );
+                        }
+                    }
+                }
+                else if (marker.TurboActive)
+                {
+                    marker.TurboActive = false;
+                    NetworkClient.Send(
+                        new LamborghiniTurboStopMessage { CartNetId = cart.netId }
+                    );
+                }
+            }
+
+            // Server: apply physics force when turbo is active
+            if (!NetworkServer.active) return;
+            if (!marker.ServerTurboActive) return;
+
+            var rb = movement.GetComponent<Rigidbody>();
+            if (rb == null || rb.IsSleeping()) return;
+
+            var cfg = ModConfig.Lamborghini;
+            float currentSpeed = Vector3.Dot(rb.linearVelocity, movement.transform.forward);
+            float maxSpeed = cfg.TurboMaxSpeed.Value;
+            float speedRatio = Mathf.Clamp01(currentSpeed / maxSpeed);
+
+            float turboForce = cfg.TurboBoostForce.Value * (1f - speedRatio);
+            rb.AddForce(movement.transform.forward * turboForce, ForceMode.Force);
         }
     }
 }

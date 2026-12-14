@@ -22,6 +22,7 @@ namespace IssaPlugin.Items
         public virtual bool UseRocketIconFallback => true; // false = use pistol fallback (Bat, Sniper)
 
         public virtual float HeldModelScale => 1f;
+        public virtual float DroppedModelScale => 1f;
 
         // Configuration
         // MaxUses reads Configuration.XxxUses.Value at call time (lazy — no static init risk).

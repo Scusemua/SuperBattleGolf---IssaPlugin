@@ -411,7 +411,8 @@ namespace IssaPlugin.Patches
                 model.transform.SetParent(go.transform, false);
                 model.transform.localPosition = Vector3.zero;
                 model.transform.localRotation = Quaternion.identity;
-                model.transform.localScale = Vector3.one;
+                float droppedScale = ItemRegistry.GetDefinition(slot.itemType)?.DroppedModelScale ?? 1f;
+                model.transform.localScale = Vector3.one * droppedScale;
 
                 var modelRb = model.GetComponent<Rigidbody>();
                 if (modelRb != null)

@@ -10,6 +10,17 @@ namespace IssaPlugin.Items
     public struct LamborghiniApplyVisualsMessage : NetworkMessage
     {
         public uint CartNetId;
+        public byte ColorIndex;
+    }
+
+    public struct LamborghiniTurboStartMessage : NetworkMessage
+    {
+        public uint CartNetId;
+    }
+
+    public struct LamborghiniTurboStopMessage : NetworkMessage
+    {
+        public uint CartNetId;
     }
 
     public static class LamborghiniMessageSerialization
@@ -31,9 +42,22 @@ namespace IssaPlugin.Items
         )
         {
             w.WriteUInt(msg.CartNetId);
+            w.WriteByte(msg.ColorIndex);
         }
 
         public static LamborghiniApplyVisualsMessage ReadApplyVisuals(NetworkReader r) =>
+            new() { CartNetId = r.ReadUInt(), ColorIndex = r.ReadByte() };
+
+        public static void WriteTurboStart(NetworkWriter w, LamborghiniTurboStartMessage msg) =>
+            w.WriteUInt(msg.CartNetId);
+
+        public static LamborghiniTurboStartMessage ReadTurboStart(NetworkReader r) =>
+            new() { CartNetId = r.ReadUInt() };
+
+        public static void WriteTurboStop(NetworkWriter w, LamborghiniTurboStopMessage msg) =>
+            w.WriteUInt(msg.CartNetId);
+
+        public static LamborghiniTurboStopMessage ReadTurboStop(NetworkReader r) =>
             new() { CartNetId = r.ReadUInt() };
     }
 }
