@@ -155,9 +155,11 @@ Pick a player, including yourself. A sphere spawns nearby and chases them along 
 A club, bat, bullet, golf cart, blast, or black hole knocks it off the chase and sends it tumbling. Each knock makes the next chase faster. By default, leaving range during the countdown cancels the blast and it comes after you again.
 
 ### 🏎️ Lamborghini
-Use it and a sports car spawns in front of you. It is faster, grippier, and more planted than a regular golf cart. Other players can hop in as passengers. The vehicle lasts until the hole ends.
+Use it and a Lamborghini spawns in front of you, automatically putting you in the driver's seat. It handles nothing like the golf cart -- much faster, far less drift, and heavier so it stays planted through turns. Other players can ride shotgun or sit on the roof.
 
-Top speed, acceleration, steering angle, friction, and center of mass are all configurable.
+Each Lamborghini spawns in a random color from a palette of 13: red, blue, green, white, black, purple, pink, orange, yellow, cyan, dark emerald, Viola 30, and light pink. 
+
+Hold Shift while driving to burn turbo fuel for a burst of forward speed, complete with jet exhaust out the back. Fuel is limited and does not recharge -- once it is gone, it is gone.
 
 ---
 
@@ -509,6 +511,9 @@ Assets used in the project:
 -   "Pokémon Voltorb Fanart [Toon-Shader]" \
     (https://skfb.ly/6WTEJ) by Kafu Design 
     Licensed under Creative Commons Attribution (http://creativecommons.org/licenses/by/4.0/).
+
+-   "2011 Lamborghini Aventador LP700-4" \
+    (https://skfb.ly/pONDu) by ActsOfDoge.
 
 -   "Car Keys" \
     (https://skfb.ly/orB8M) by sejo2001 
