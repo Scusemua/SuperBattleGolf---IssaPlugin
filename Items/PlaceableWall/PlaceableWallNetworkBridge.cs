@@ -125,6 +125,7 @@ namespace IssaPlugin.Items
                 }
             }
 
+            ItemHelper.SetLayerRecursive(wallGo, GameManager.LayerSettings.ItemsLayer);
             NetworkServer.Spawn(wallGo);
 
             var behaviour = wallGo.AddComponent<PlaceableWallBehaviour>();

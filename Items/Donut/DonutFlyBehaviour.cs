@@ -33,7 +33,7 @@ namespace IssaPlugin.Items
                 _rb.freezeRotation = true; // rotation is driven by transform, not physics
             }
 
-            gameObject.layer = LayerMask.NameToLayer("Donut");
+            gameObject.layer = GameManager.LayerSettings.HittablesLayer;
 
             DonutLaserTarget = new GameObject("Donut_LaserTarget");
             DonutLaserTarget.transform.SetParent(transform);

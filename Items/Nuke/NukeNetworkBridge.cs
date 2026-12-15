@@ -82,6 +82,7 @@ namespace IssaPlugin.Items
             }
 
             ServerAuthoritativeTransform.Apply(bombGo, "Nuke");
+            ItemHelper.SetLayerRecursive(bombGo, GameManager.LayerSettings.ItemsLayer);
             NetworkServer.Spawn(bombGo);
 
             // Warn all other players before the bomb reaches the ground.

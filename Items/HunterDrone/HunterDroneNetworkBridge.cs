@@ -161,7 +161,7 @@ namespace IssaPlugin.Items
             // Put the drone on the HittablesLayer so bullet raycasts (GunHittablesMask)
             // can detect it. We set all child objects as well because Unity does not
             // propagate layer changes automatically.
-            SetLayerRecursive(droneGo, GameManager.LayerSettings.HittablesLayer);
+            ItemHelper.SetLayerRecursive(droneGo, GameManager.LayerSettings.HittablesLayer);
 
             var itemUseId = new ItemUseId(
                 summoner.PlayerId.Guid,
@@ -242,13 +242,6 @@ namespace IssaPlugin.Items
         }
 
         // ── Helpers ───────────────────────────────────────────────────────────
-
-        private static void SetLayerRecursive(GameObject go, int layer)
-        {
-            go.layer = layer;
-            for (int i = 0; i < go.transform.childCount; i++)
-                SetLayerRecursive(go.transform.GetChild(i).gameObject, layer);
-        }
 
         // ── Static NetworkClient message handlers ─────────────────────────────
         // Registered in NetworkManagerPatches.RegisterNetworkMessages().

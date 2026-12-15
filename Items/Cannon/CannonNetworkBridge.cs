@@ -242,7 +242,7 @@ namespace IssaPlugin.Items
             // Moving golf balls use DynamicBallLayer so they collide with terrain
             // additions (buildings/props). Leaving the prefab on Default misses those
             // contacts while still hitting players, carts, and terrain.
-            SetLayerRecursive(bowlingBall, GameManager.LayerSettings.DynamicBallLayer);
+            ItemHelper.SetLayerRecursive(bowlingBall, GameManager.LayerSettings.DynamicBallLayer);
             EnsureSolidColliders(bowlingBall);
 
             // The server drives this ball's flight; without this the host's local
@@ -285,13 +285,6 @@ namespace IssaPlugin.Items
             && !float.IsInfinity(v.x)
             && !float.IsInfinity(v.y)
             && !float.IsInfinity(v.z);
-
-        private static void SetLayerRecursive(GameObject go, int layer)
-        {
-            go.layer = layer;
-            for (int i = 0; i < go.transform.childCount; i++)
-                SetLayerRecursive(go.transform.GetChild(i).gameObject, layer);
-        }
 
         /// <summary>
         /// Hardens the prefab's colliders for rigidbody vs mesh world geometry.

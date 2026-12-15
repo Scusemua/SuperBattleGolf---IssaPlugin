@@ -1147,6 +1147,8 @@ namespace IssaPlugin.Items
             flyComp.flySpeed = approachSpeed;
             flyComp.mode = AC130FlightMode.FlyIn;
 
+            ItemHelper.SetLayerRecursive(ac130GameObj, GameManager.LayerSettings.HittablesLayer);
+
             // Spawn AFTER all setup so Start() fires post-Spawn, not pre-Spawn.
             NetworkServer.Spawn(ac130GameObj);
 

@@ -160,6 +160,7 @@ namespace IssaPlugin.Items
             }
 
             ServerAuthoritativeTransform.Apply(grenadeGo, "RocketTetherGrenade");
+            ItemHelper.SetLayerRecursive(grenadeGo, GameManager.LayerSettings.ItemsLayer);
             NetworkServer.Spawn(grenadeGo);
 
             // AddComponent after Spawn so this behaviour is server-only

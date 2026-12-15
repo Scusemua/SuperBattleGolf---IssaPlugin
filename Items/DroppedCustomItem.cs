@@ -80,7 +80,7 @@ namespace IssaPlugin.Items
             // its own authored layer (Default), and setting only the root would leave a
             // collider on an unfiltered layer. On the host this also corrects the model
             // added server-side in ServerDropCustomItemPatch.
-            SetLayerRecursive(gameObject, GameManager.LayerSettings.ItemsLayer);
+            ItemHelper.SetLayerRecursive(gameObject, GameManager.LayerSettings.ItemsLayer);
 
             if (isServer)
                 return; // model present from server-side spawn; RB stays non-kinematic
@@ -108,16 +108,9 @@ namespace IssaPlugin.Items
                 col.enabled = false;
 
             // Instantiated after the recursive call above, so set its layer too.
-            SetLayerRecursive(model, GameManager.LayerSettings.ItemsLayer);
+            ItemHelper.SetLayerRecursive(model, GameManager.LayerSettings.ItemsLayer);
 
             model.SetActive(true);
-        }
-
-        private static void SetLayerRecursive(GameObject go, int layer)
-        {
-            go.layer = layer;
-            foreach (Transform child in go.transform)
-                SetLayerRecursive(child.gameObject, layer);
         }
 
         /// Called by PlayerInteractableTargeter on the local client.

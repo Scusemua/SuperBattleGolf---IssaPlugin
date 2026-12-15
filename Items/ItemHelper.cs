@@ -265,5 +265,14 @@ namespace IssaPlugin.Items
             VfxManager.ClientPlayPooledVfxForAllClients(vfxType, position, rotation);
         }
 
+        // ── Layer helpers ─────────────────────────────────────────────────
+
+        internal static void SetLayerRecursive(GameObject go, int layer)
+        {
+            go.layer = layer;
+            for (int i = 0; i < go.transform.childCount; i++)
+                SetLayerRecursive(go.transform.GetChild(i).gameObject, layer);
+        }
+
     }
 }

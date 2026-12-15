@@ -114,6 +114,7 @@ namespace IssaPlugin.Items
                 rb.angularVelocity = spinAxis * 8f;
             }
 
+            ItemHelper.SetLayerRecursive(jarGo, GameManager.LayerSettings.ItemsLayer);
             NetworkServer.Spawn(jarGo);
 
             var behaviour = jarGo.AddComponent<PoisonJarBehaviour>();

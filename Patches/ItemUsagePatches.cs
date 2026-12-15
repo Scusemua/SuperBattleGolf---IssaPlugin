@@ -171,7 +171,7 @@ namespace IssaPlugin.Patches
                 model.transform.localScale = Vector3.one * scale;
                 model.SetActive(true);
 
-                SetLayerRecursive(model, rightSwitcher.gameObject.layer);
+                ItemHelper.SetLayerRecursive(model, rightSwitcher.gameObject.layer);
 
                 // Disable all colliders on the held model — they have no gameplay purpose
                 // when held and can push the player through terrain/walls.
@@ -200,13 +200,6 @@ namespace IssaPlugin.Patches
                 var r in switcher.CurrentEquipment.gameObject.GetComponentsInChildren<Renderer>()
             )
                 r.enabled = true;
-        }
-
-        private static void SetLayerRecursive(GameObject go, int layer)
-        {
-            go.layer = layer;
-            foreach (Transform child in go.transform)
-                SetLayerRecursive(child.gameObject, layer);
         }
 
         public static bool HasCustomModel(PlayerInventory inventory) =>
@@ -426,7 +419,7 @@ namespace IssaPlugin.Patches
                 // collider on a layer with no collision filtering — every dropped item
                 // then generates contact pairs against everything, which is very
                 // expensive once items pile up and a player walks over them.
-                SetLayerRecursive(model, go.layer);
+                ItemHelper.SetLayerRecursive(model, go.layer);
 
                 model.SetActive(true);
             }
@@ -477,13 +470,6 @@ namespace IssaPlugin.Patches
             LogDroppedItemPhysics(go, slot.itemType);
 
             return false; // skip base game (would log an error and return null)
-        }
-
-        private static void SetLayerRecursive(GameObject go, int layer)
-        {
-            go.layer = layer;
-            foreach (Transform child in go.transform)
-                SetLayerRecursive(child.gameObject, layer);
         }
 
         /// TEMPORARY DIAGNOSTIC — remove once the dropped-item FPS issue is resolved.

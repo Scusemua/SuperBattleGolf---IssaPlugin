@@ -177,6 +177,8 @@ namespace IssaPlugin.Items
             // NetworkTransform can't overwrite it from the local client.
             ServerAuthoritativeTransform.Apply(droneGo, "DroneSwarm");
 
+            ItemHelper.SetLayerRecursive(droneGo, GameManager.LayerSettings.HittablesLayer);
+
             // Spawn AFTER full setup so Mirror calls Start() post-Spawn.
             NetworkServer.Spawn(droneGo);
 

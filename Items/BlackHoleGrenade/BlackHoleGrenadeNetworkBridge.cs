@@ -89,6 +89,7 @@ namespace IssaPlugin.Items
             }
 
             ServerAuthoritativeTransform.Apply(grenadeGo, "BlackHoleGrenade");
+            ItemHelper.SetLayerRecursive(grenadeGo, GameManager.LayerSettings.ItemsLayer);
             NetworkServer.Spawn(grenadeGo);
 
             var playerInfo = inventory.PlayerInfo;

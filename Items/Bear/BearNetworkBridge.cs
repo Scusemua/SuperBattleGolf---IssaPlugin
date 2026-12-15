@@ -158,6 +158,8 @@ namespace IssaPlugin.Items
             behaviour.HitReceiver = hitReceiver;
             hitReceiver.Behaviour = behaviour;
 
+            ItemHelper.SetLayerRecursive(bearGo, GameManager.LayerSettings.ItemsLayer);
+
             // Spawn AFTER full setup so Unity calls Start() post-Spawn, not pre-Spawn
             NetworkServer.Spawn(bearGo);
 

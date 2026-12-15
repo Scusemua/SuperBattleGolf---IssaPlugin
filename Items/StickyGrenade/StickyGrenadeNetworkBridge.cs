@@ -95,6 +95,7 @@ namespace IssaPlugin.Items
                 rb.angularVelocity = spinAxis * 10f;
             }
 
+            ItemHelper.SetLayerRecursive(grenadeGo, GameManager.LayerSettings.ItemsLayer);
             NetworkServer.Spawn(grenadeGo);
 
             // Attach the server-side flight/stick/fuse behaviour

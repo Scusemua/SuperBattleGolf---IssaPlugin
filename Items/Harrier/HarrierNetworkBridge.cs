@@ -149,6 +149,7 @@ namespace IssaPlugin.Items
             // Server AI drives this object's position; make sure the prefab's
             // NetworkTransform can't overwrite it from the local client.
             ServerAuthoritativeTransform.Apply(harrierGo, "Harrier");
+            ItemHelper.SetLayerRecursive(harrierGo, GameManager.LayerSettings.HittablesLayer);
 
             NetworkServer.Spawn(harrierGo);
             return harrierGo;

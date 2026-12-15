@@ -550,6 +550,7 @@ namespace IssaPlugin.Items
             proxy.TotalDist = totalDist;
             proxy.OnHitsExceeded = onShotDown;
 
+            ItemHelper.SetLayerRecursive(bomberProxyGo, GameManager.LayerSettings.HittablesLayer);
             NetworkServer.Spawn(bomberProxyGo);
             return bomberProxyGo;
         }
