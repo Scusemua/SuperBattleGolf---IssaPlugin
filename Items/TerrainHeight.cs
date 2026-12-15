@@ -22,9 +22,16 @@ namespace IssaPlugin.Items
     /// All of these correct at spawn time only. An item that holds a fixed height for its
     /// whole session can still end up too low if play moves to higher ground; continuous
     /// correction is DonutFlyBehaviour's per-frame terrain follow, not this class.
+    ///
+    /// Ceiling handling: on maps with a roof, a naive downward ray from high above hits
+    /// the ceiling instead of the floor. TrySample uses RaycastNonAlloc and filters by
+    /// surface normal — only upward-facing surfaces (normal.y ≥ 0.45) count as ground.
+    /// This matches the threshold OrbBomberBehaviour.IsChaseGround already uses.
     /// </summary>
     public static class TerrainHeight
     {
+        private const string LogTag = "TerrainHeight";
+
         /// <summary>
         /// Height above the probe point that ground rays start from.
         ///
@@ -53,14 +60,27 @@ namespace IssaPlugin.Items
         private const int SamplesPerLeg = 8;
 
         /// <summary>
+        /// Minimum upward component of a hit's surface normal for it to count as
+        /// ground rather than a ceiling or wall. 0.45 ≈ 63° from vertical, matching
+        /// OrbBomberBehaviour.IsChaseGround.
+        /// </summary>
+        private const float MinGroundNormalY = 0.45f;
+
+        private static readonly RaycastHit[] _hitBuffer = new RaycastHit[16];
+
+        private static bool _loggedCeilingThisSession;
+
+        /// <summary>
         /// Casts a ray downward from <paramref name="position"/> and reports the y
-        /// coordinate of the first ground surface hit.
+        /// coordinate of the nearest upward-facing ground surface hit.
         ///
-        /// Uses ItemHelper.GroundLayerMask ("Default" + "Terrain") — the same mask
-        /// DonutFlyBehaviour already uses for long downward terrain probes. The base
-        /// game's OrbitalLaserHeightSnappingMask is deliberately not used here: it is
-        /// authored for a ray cast from 0.1 units above an on-ground marker, which is a
-        /// different problem from probing downward from cruising altitude.
+        /// Uses RaycastNonAlloc and filters by surface normal so that ceilings and
+        /// roofs (downward-facing geometry) are skipped. Among qualifying hits, the
+        /// nearest to the ray origin wins.
+        ///
+        /// Uses ItemHelper.GroundLayerMask, which matches the game's own
+        /// OrbitalLaserHeightSnappingMask layers (Default, Terrain, Terrain additions,
+        /// Interactables, Environment).
         ///
         /// Returns false when nothing is hit. That is an ordinary outcome, not an error:
         /// probes taken along a fly-in path routinely fall outside the terrain's bounds.
@@ -78,23 +98,68 @@ namespace IssaPlugin.Items
                 position.z
             );
 
-            if (
-                Physics.Raycast(
-                    origin,
-                    Vector3.down,
-                    out RaycastHit hit,
-                    ProbeMaxDistance,
-                    ItemHelper.GroundLayerMask,
-                    QueryTriggerInteraction.Ignore
-                )
-            )
+            int hitCount = Physics.RaycastNonAlloc(
+                origin,
+                Vector3.down,
+                _hitBuffer,
+                ProbeMaxDistance,
+                ItemHelper.GroundLayerMask,
+                QueryTriggerInteraction.Ignore
+            );
+
+            float bestDist = float.MaxValue;
+            bool found = false;
+            groundY = 0f;
+            int ceilingsSkipped = 0;
+
+            for (int i = 0; i < hitCount; i++)
             {
-                groundY = hit.point.y;
-                return true;
+                ref RaycastHit hit = ref _hitBuffer[i];
+                if (hit.normal.y < MinGroundNormalY)
+                {
+                    ceilingsSkipped++;
+                    continue;
+                }
+
+                if (hit.distance < bestDist)
+                {
+                    bestDist = hit.distance;
+                    groundY = hit.point.y;
+                    found = true;
+                }
             }
 
-            groundY = 0f;
-            return false;
+            if (ceilingsSkipped > 0)
+            {
+                if (!_loggedCeilingThisSession)
+                {
+                    IssaPluginPlugin.Log.LogInfo(
+                        $"[{LogTag}] Ceiling detected: skipped {ceilingsSkipped} downward-facing surface(s) "
+                        + $"at ({position.x:F0}, {position.y:F0}, {position.z:F0}). "
+                        + (found ? $"Ground found at y={groundY:F1}." : "No ground found after filtering.")
+                    );
+                    _loggedCeilingThisSession = true;
+                }
+            }
+
+            if (hitCount >= _hitBuffer.Length)
+            {
+                IssaPluginPlugin.Log.LogWarning(
+                    $"[{LogTag}] Hit buffer full ({_hitBuffer.Length}) at ({position.x:F0}, {position.z:F0}). "
+                    + "Ground result may be inaccurate — some hits were dropped."
+                );
+            }
+
+            return found;
+        }
+
+        /// <summary>
+        /// Resets per-session state so ceiling detection logs again on the next map.
+        /// Called from Plugin.OnMatchStateChanged at hole transitions.
+        /// </summary>
+        public static void ResetSession()
+        {
+            _loggedCeilingThisSession = false;
         }
 
         /// <summary>
@@ -114,7 +179,13 @@ namespace IssaPlugin.Items
         /// </summary>
         public static Vector3 AboveGround(Vector3 position, float altitude)
         {
-            position.y = GroundHeightAt(position, position.y) + altitude;
+            float baseY = GroundHeightAt(position, position.y);
+            float resultY = baseY + altitude;
+            IssaPluginPlugin.Log.LogDebug(
+                $"[{LogTag}] AboveGround({position.x:F0},{position.y:F0},{position.z:F0}) "
+                + $"groundY={baseY:F1} + alt={altitude:F0} → y={resultY:F1}"
+            );
+            position.y = resultY;
             return position;
         }
 
@@ -147,7 +218,12 @@ namespace IssaPlugin.Items
                     highestGround = Mathf.Max(highestGround, outboundY);
             }
 
-            return highestGround + altitude;
+            float result = highestGround + altitude;
+            IssaPluginPlugin.Log.LogDebug(
+                $"[{LogTag}] ClearPath via=({via.x:F0},{via.z:F0}) "
+                + $"highestGround={highestGround:F1} + alt={altitude:F0} → y={result:F1}"
+            );
+            return result;
         }
 
         /// <summary>
@@ -184,6 +260,10 @@ namespace IssaPlugin.Items
                     highestGround = Mathf.Max(highestGround, ringY);
             }
 
+            IssaPluginPlugin.Log.LogDebug(
+                $"[{LogTag}] HighestGroundOnRing center=({center.x:F0},{center.z:F0}) "
+                + $"r={radius:F0} → highestGround={highestGround:F1}"
+            );
             return highestGround;
         }
     }

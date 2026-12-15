@@ -393,21 +393,64 @@ namespace IssaPlugin.Items
 
         // ── Helpers ───────────────────────────────────────────────────────────
 
+        private const float MinGroundNormalY = 0.45f;
+        private static readonly RaycastHit[] _snapHitBuffer = new RaycastHit[8];
+
         private static Vector3 SnapToGround(Vector3 pos)
         {
             Vector3 origin = pos + Vector3.up * 50f;
 
-            if (
-                Physics.Raycast(
-                    origin,
-                    Vector3.down,
-                    out RaycastHit hit,
-                    200f,
-                    ItemHelper.GroundLayerMask
-                )
-            )
-                return hit.point + Vector3.up * 0.1f;
+            int hitCount = Physics.RaycastNonAlloc(
+                origin,
+                Vector3.down,
+                _snapHitBuffer,
+                200f,
+                ItemHelper.GroundLayerMask,
+                QueryTriggerInteraction.Ignore
+            );
 
+            float bestDist = float.MaxValue;
+            Vector3 bestPoint = pos;
+            bool found = false;
+            int ceilingsSkipped = 0;
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                ref RaycastHit hit = ref _snapHitBuffer[i];
+                if (hit.normal.y < MinGroundNormalY)
+                {
+                    ceilingsSkipped++;
+                    continue;
+                }
+
+                if (hit.distance < bestDist)
+                {
+                    bestDist = hit.distance;
+                    bestPoint = hit.point;
+                    found = true;
+                }
+            }
+
+            if (ceilingsSkipped > 0)
+            {
+                IssaPluginPlugin.Log.LogInfo(
+                    $"[Bear] SnapToGround: skipped {ceilingsSkipped} ceiling surface(s) at "
+                    + $"({pos.x:F0}, {pos.z:F0}). "
+                    + (found ? $"Ground at y={bestPoint.y:F1}." : "No ground found, using player height.")
+                );
+            }
+
+            if (found)
+            {
+                IssaPluginPlugin.Log.LogDebug(
+                    $"[Bear] SnapToGround: ({pos.x:F0},{pos.z:F0}) → y={bestPoint.y:F1}"
+                );
+                return bestPoint + Vector3.up * 0.1f;
+            }
+
+            IssaPluginPlugin.Log.LogDebug(
+                $"[Bear] SnapToGround: no ground at ({pos.x:F0},{pos.z:F0}), using pos y={pos.y:F1}"
+            );
             return pos;
         }
     }

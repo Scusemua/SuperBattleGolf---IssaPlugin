@@ -6,10 +6,30 @@ namespace IssaPlugin.Items
 {
     public static class ItemHelper
     {
-        /// Layer mask used for ground raycasts. Public so AC130NetworkBridge
-        /// can use it without duplicating the GetMask call.
-        public static readonly int GroundLayerMask = LayerMask.GetMask("Default", "Terrain");
+        /// Matches the game's own OrbitalLaserHeightSnappingMask / GolfCartGroundMask layers.
+        public static readonly int GroundLayerMask =
+            LayerMask.GetMask("Default", "Terrain", "Terrain additions", "Interactables", "Environment");
+
         private static readonly RaycastHit[] raycastHitBuffer = new RaycastHit[30];
+
+        internal static void LogGroundMask()
+        {
+            IssaPluginPlugin.Log.LogInfo(
+                $"[ItemHelper] GroundLayerMask = {GroundLayerMask} (layers: {MaskBitsString(GroundLayerMask)})");
+        }
+
+        private static string MaskBitsString(int mask)
+        {
+            var sb = new System.Text.StringBuilder();
+            for (int i = 0; i < 32; i++)
+            {
+                if ((mask & (1 << i)) == 0) continue;
+                string name = LayerMask.LayerToName(i);
+                if (sb.Length > 0) sb.Append(", ");
+                sb.Append(string.IsNullOrEmpty(name) ? i.ToString() : $"{name}({i})");
+            }
+            return sb.ToString();
+        }
 
         private static readonly MethodInfo DecrementMethod = typeof(PlayerInventory).GetMethod(
             "DecrementUseFromSlotAt",

@@ -17,6 +17,9 @@ namespace IssaPlugin.Items
     /// </summary>
     public class NukeBombBehaviour : MonoBehaviour
     {
+        private const string LogTag = "Nuke";
+        private const float MinGroundNormalY = 0.45f;
+
         // ----------------------------------------------------------------
         //  Configuration  (set by NukeNetworkBridge before Start fires)
         // ----------------------------------------------------------------
@@ -37,6 +40,9 @@ namespace IssaPlugin.Items
 
         private Rigidbody _rb;
         private bool _detonated;
+        private bool _loggedCeiling;
+
+        private static readonly RaycastHit[] _hitBuffer = new RaycastHit[8];
 
         private static readonly MethodInfo ServerExplodeMethod = typeof(Rocket).GetMethod(
             "ServerExplode",
@@ -65,21 +71,46 @@ namespace IssaPlugin.Items
             if (_detonated || _rb == null)
                 return;
 
+            // Override velocity each tick so the bomb punches through ceilings
+            // even if OnCollisionEnter fires. The physics resolver may nudge the
+            // bomb for one frame, but DropSpeed (80) overwhelms the correction.
             _rb.linearVelocity = Vector3.down * DropSpeed;
             _rb.angularVelocity = Vector3.zero;
 
             // Raycast-based proximity check: detonates even if the bomb prefab has
-            // no collider of its own.  OnCollisionEnter below acts as a complementary
-            // trigger when a collider is present.
-            if (
-                Physics.Raycast(
-                    transform.position,
-                    Vector3.down,
-                    GroundProximityDistance,
-                    ItemHelper.GroundLayerMask
-                )
-            )
+            // no collider of its own. OnCollisionEnter below acts as a complementary
+            // trigger when a collider is present. Normal filtering skips ceilings.
+            int hitCount = Physics.RaycastNonAlloc(
+                transform.position,
+                Vector3.down,
+                _hitBuffer,
+                GroundProximityDistance,
+                ItemHelper.GroundLayerMask,
+                QueryTriggerInteraction.Ignore
+            );
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                ref RaycastHit hit = ref _hitBuffer[i];
+                if (hit.normal.y < MinGroundNormalY)
+                {
+                    if (!_loggedCeiling)
+                    {
+                        IssaPluginPlugin.Log.LogInfo(
+                            $"[{LogTag}] Bomb passing through ceiling at y={hit.point.y:F1} "
+                            + $"(normal.y={hit.normal.y:F2}). Continuing to ground."
+                        );
+                        _loggedCeiling = true;
+                    }
+                    continue;
+                }
+
+                IssaPluginPlugin.Log.LogDebug(
+                    $"[{LogTag}] Proximity ground hit at y={hit.point.y:F1}, detonating."
+                );
                 Detonate();
+                return;
+            }
         }
 
         private void OnCollisionEnter(Collision collision)
@@ -88,8 +119,31 @@ namespace IssaPlugin.Items
                 return;
 
             // Only detonate on terrain/ground layers, not on other objects.
-            if ((ItemHelper.GroundLayerMask & (1 << collision.gameObject.layer)) != 0)
-                Detonate();
+            if ((ItemHelper.GroundLayerMask & (1 << collision.gameObject.layer)) == 0)
+                return;
+
+            // Check the contact normal — a ceiling collision (downward-facing
+            // surface) should not trigger detonation. If there are no contacts
+            // (rare Unity edge case), skip — the raycast in FixedUpdate will
+            // catch the real ground.
+            if (collision.contactCount == 0)
+                return;
+
+            ContactPoint contact = collision.GetContact(0);
+            if (contact.normal.y < MinGroundNormalY)
+            {
+                if (!_loggedCeiling)
+                {
+                    IssaPluginPlugin.Log.LogInfo(
+                        $"[{LogTag}] Bomb collided with ceiling at y={contact.point.y:F1} "
+                        + $"(normal.y={contact.normal.y:F2}). Passing through."
+                    );
+                    _loggedCeiling = true;
+                }
+                return;
+            }
+
+            Detonate();
         }
 
         // ----------------------------------------------------------------

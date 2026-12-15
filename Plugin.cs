@@ -36,6 +36,7 @@ namespace IssaPlugin
 
             ModConfig.Initialize(Config);
             AssetLoader.Load();
+            ItemHelper.LogGroundMask();
 
             _harmony = new Harmony(PluginInfo.PLUGIN_GUID);
             _harmony.PatchAll(typeof(IssaPluginPlugin).Assembly);
@@ -244,6 +245,9 @@ namespace IssaPlugin
 
             // ── Shared lock-on detection state ───────────────────────────────
             GunshipLockOnDetectionPatch.ResetTargetingState();
+
+            // Reset TerrainHeight ceiling-detection logging for the new hole.
+            TerrainHeight.ResetSession();
 
             Log.LogInfo("[MatchState] Hole transition cleanup complete.");
         }

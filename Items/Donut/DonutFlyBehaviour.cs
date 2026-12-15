@@ -10,6 +10,9 @@ namespace IssaPlugin.Items
     /// </summary>
     public class DonutFlyBehaviour : CustomHittable
     {
+        private const string LogTag = "DonutFly";
+        private const float MinGroundNormalY = 0.45f;
+
         /// Normalised world-space horizontal direction set each frame by the bridge.
         /// Vector3.zero = no movement.
         public Vector3 MoveInput;
@@ -17,6 +20,9 @@ namespace IssaPlugin.Items
         private Rigidbody _rb;
 
         public GameObject DonutLaserTarget;
+
+        private static readonly RaycastHit[] _hitBuffer = new RaycastHit[8];
+        private bool _loggedCeiling;
 
         private void Start()
         {
@@ -43,22 +49,14 @@ namespace IssaPlugin.Items
             float followSpeed = ModConfig.Donut.TerrainFollowSpeed.Value;
 
             // ── Terrain-following Y ──────────────────────────────────────────
-            // Start 100 units above the Donut so the ray cannot hit the Donut's own
-            // colliders, then extend the max distance by the same offset.
+            // Ray starts slightly below the Donut to avoid hitting its own
+            // colliders. Uses normal filtering so ceilings are skipped.
             float targetY;
             Vector3 rayOrigin = transform.position + Vector3.down * 5f;
-            if (
-                Physics.Raycast(
-                    rayOrigin,
-                    Vector3.down,
-                    out RaycastHit hit,
-                    2100f,
-                    ItemHelper.GroundLayerMask
-                )
-            )
+            if (TryFindGroundBelow(rayOrigin, 2100f, out RaycastHit groundHit))
             {
-                targetY = hit.point.y + targetAltitude;
-                DonutLaserTarget.transform.position = hit.point;
+                targetY = groundHit.point.y + targetAltitude;
+                DonutLaserTarget.transform.position = groundHit.point;
             }
             else
             {
@@ -85,6 +83,53 @@ namespace IssaPlugin.Items
                     ModConfig.Donut.TurnSpeed.Value * Time.fixedDeltaTime
                 );
             }
+        }
+
+        private bool TryFindGroundBelow(Vector3 origin, float maxDist, out RaycastHit groundHit)
+        {
+            groundHit = default;
+            int hitCount = Physics.RaycastNonAlloc(
+                origin,
+                Vector3.down,
+                _hitBuffer,
+                maxDist,
+                ItemHelper.GroundLayerMask,
+                QueryTriggerInteraction.Ignore
+            );
+
+            float bestDist = float.MaxValue;
+            bool found = false;
+            int ceilingsSkipped = 0;
+
+            for (int i = 0; i < hitCount; i++)
+            {
+                ref RaycastHit hit = ref _hitBuffer[i];
+                if (hit.normal.y < MinGroundNormalY)
+                {
+                    ceilingsSkipped++;
+                    continue;
+                }
+
+                if (hit.distance < bestDist)
+                {
+                    bestDist = hit.distance;
+                    groundHit = hit;
+                    found = true;
+                }
+            }
+
+            if (ceilingsSkipped > 0 && !_loggedCeiling)
+            {
+                IssaPluginPlugin.Log.LogInfo(
+                    $"[{LogTag}] Ceiling detected: skipped {ceilingsSkipped} surface(s). "
+                    + (found
+                        ? $"Following ground at y={groundHit.point.y:F1}."
+                        : "No ground found — holding altitude.")
+                );
+                _loggedCeiling = true;
+            }
+
+            return found;
         }
     }
 }

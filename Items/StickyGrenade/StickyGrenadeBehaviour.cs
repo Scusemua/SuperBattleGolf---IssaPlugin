@@ -163,7 +163,6 @@ namespace IssaPlugin.Items
             }
 
             // ── Terrain / static geometry check ─────────────────────────
-            // Broad overlap on Default + Terrain layers.
             var groundHits = Physics.OverlapSphere(
                 transform.position,
                 StickRadius * 0.7f, // tighter radius for ground to avoid false triggers

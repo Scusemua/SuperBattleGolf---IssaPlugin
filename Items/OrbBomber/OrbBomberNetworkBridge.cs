@@ -208,13 +208,25 @@ namespace IssaPlugin.Items
 
             // Start just above this spot, at the target's altitude, so a roof
             // over the target is not the first hit. The high ray covers a hill
-            // that rises above that altitude.
+            // that rises above that altitude. TryFirstGround already filters by
+            // surface normal (IsChaseGround rejects normal.y < 0.45), so ceilings
+            // are stepped past automatically.
             var near = new Vector3(position.x, position.y + 6f, position.z);
             if (OrbBomberBehaviour.TryFirstGround(near, 80f, mask, out groundY))
+            {
+                IssaPluginPlugin.Log.LogDebug(
+                    $"[OrbBomber] TrySampleGround near probe: ({position.x:F0},{position.z:F0}) → y={groundY:F1}"
+                );
                 return true;
+            }
 
             var high = new Vector3(position.x, position.y + 2000f, position.z);
-            return OrbBomberBehaviour.TryFirstGround(high, 4000f, mask, out groundY);
+            bool found = OrbBomberBehaviour.TryFirstGround(high, 4000f, mask, out groundY);
+            IssaPluginPlugin.Log.LogDebug(
+                $"[OrbBomber] TrySampleGround high fallback: ({position.x:F0},{position.z:F0}) → "
+                + (found ? $"y={groundY:F1}" : "no ground")
+            );
+            return found;
         }
 
         public override void ServerHoleCleanup() => OrbBomberBehaviour.ServerCleanupAll();
