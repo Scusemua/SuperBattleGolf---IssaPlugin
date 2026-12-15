@@ -14,6 +14,10 @@ namespace IssaPlugin.Items
     {
         private void Start()
         {
+            var layers = GameManager.LayerSettings;
+            if (layers != null)
+                ItemHelper.SetLayerRecursive(gameObject, layers.DynamicBallLayer);
+
             // Listen-host / dedicated server use real physics for detection; only pure
             // clients have the kinematic replica problem.
             if (!NetworkClient.active || NetworkServer.active)

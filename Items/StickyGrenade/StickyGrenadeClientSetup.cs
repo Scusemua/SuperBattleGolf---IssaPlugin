@@ -49,6 +49,10 @@ namespace IssaPlugin.Items
 
         private void Awake()
         {
+            var layers = GameManager.LayerSettings;
+            if (layers != null)
+                ItemHelper.SetLayerRecursive(gameObject, layers.ItemsLayer);
+
             _blinkLight = GetComponentInChildren<Light>(includeInactive: true);
             _blinkParticles = GetComponentInChildren<ParticleSystem>(includeInactive: true);
         }

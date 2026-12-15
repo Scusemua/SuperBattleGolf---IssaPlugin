@@ -185,6 +185,11 @@ namespace IssaPlugin.Items
                 IssaPluginPlugin.Log.LogDebug(
                     $"[SampleTerrainY] Skipped {ceilingsSkipped} ceiling hit(s) at ({x:F0},{z:F0}), found={found}");
 
+            if (numHits >= raycastHitBuffer.Length)
+                IssaPluginPlugin.Log.LogWarning(
+                    $"[SampleTerrainY] Hit buffer full ({raycastHitBuffer.Length}) at ({x:F0},{z:F0}). "
+                    + "Ground result may be inaccurate.");
+
             if (found)
                 return bestY + markerSurfaceOffset;
 

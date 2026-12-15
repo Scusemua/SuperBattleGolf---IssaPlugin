@@ -12,6 +12,10 @@ namespace IssaPlugin.Items
     {
         private void Awake()
         {
+            var layers = GameManager.LayerSettings;
+            if (layers != null)
+                ItemHelper.SetLayerRecursive(gameObject, layers.HittablesLayer);
+
             if (gameObject.GetComponent<BomberMarker>() == null)
                 gameObject.AddComponent<BomberMarker>();
 

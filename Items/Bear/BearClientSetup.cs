@@ -18,6 +18,10 @@ namespace IssaPlugin.Items
     {
         private void Awake()
         {
+            var layers = GameManager.LayerSettings;
+            if (layers != null)
+                ItemHelper.SetLayerRecursive(gameObject, layers.ItemsLayer);
+
             // Tag so GunshipLockOnPatches / OrbitalLaser patches can recognise bears
             if (gameObject.GetComponent<BearMarker>() == null)
                 gameObject.AddComponent<BearMarker>();

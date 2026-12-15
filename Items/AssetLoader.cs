@@ -617,6 +617,7 @@ namespace IssaPlugin.Items
                     p => HunterDronePrefab = p,
                     "hunter_drone.prefab",
                     0xD40E0002u,
+                    typeof(HunterDroneClientSetup),
                     optional: true
                 ),
                 NetworkedPrefab(

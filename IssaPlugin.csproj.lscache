@@ -243,7 +243,9 @@ Items/
   HarrierNetworkBridge.cs
  HunterDrone/
   HunterDroneBehaviour.cs
+  HunterDroneClientSetup.cs
   HunterDroneItemDefinition.cs
+  HunterDroneMarker.cs
   HunterDroneMessages.cs
   HunterDroneNetworkBridge.cs
   HunterDroneTargeting.cs
