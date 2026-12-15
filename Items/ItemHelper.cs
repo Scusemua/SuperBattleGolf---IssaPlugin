@@ -145,9 +145,9 @@ namespace IssaPlugin.Items
         /// </summary>
         public static float SampleTerrainY(float x, float z, float fallbackY)
         {
-            // Cast from 2000 units above so even tall geometry is captured.
             const float castOriginHeight = 2000f;
-            const float markerSurfaceOffset = 0.5f; // sits this far above the hit point
+            const float markerSurfaceOffset = 0.5f;
+            const float minGroundNormalY = 0.45f;
 
             var origin = new Vector3(x, castOriginHeight, z);
             int numHits = Physics.RaycastNonAlloc(
@@ -158,20 +158,36 @@ namespace IssaPlugin.Items
                 GameManager.LayerSettings.PlayerGroundableMask,
                 QueryTriggerInteraction.Ignore
             );
-            if (numHits > 0)
+
+            bool found = false;
+            float bestY = 0f;
+            float bestDistToRef = float.MaxValue;
+            int ceilingsSkipped = 0;
+
+            for (int i = 0; i < numHits; i++)
             {
-                // RaycastNonAlloc doesn't guarantee distance ordering. For a downward ray,
-                // "closest to origin" means highest Y — the topmost walkable surface, which
-                // is where a player falling from above would land.
-                int closest = 0;
-                for (int i = 1; i < numHits; i++)
-                    if (raycastHitBuffer[i].distance < raycastHitBuffer[closest].distance)
-                        closest = i;
-                return raycastHitBuffer[closest].point.y + markerSurfaceOffset;
+                ref RaycastHit hit = ref raycastHitBuffer[i];
+                if (hit.normal.y < minGroundNormalY)
+                {
+                    ceilingsSkipped++;
+                    continue;
+                }
+                float distToRef = Mathf.Abs(hit.point.y - fallbackY);
+                if (!found || distToRef < bestDistToRef)
+                {
+                    bestY = hit.point.y;
+                    bestDistToRef = distToRef;
+                    found = true;
+                }
             }
 
-            // Nothing hit — keep the marker at its current height so it doesn't
-            // snap to zero over a void.
+            if (ceilingsSkipped > 0)
+                IssaPluginPlugin.Log.LogDebug(
+                    $"[SampleTerrainY] Skipped {ceilingsSkipped} ceiling hit(s) at ({x:F0},{z:F0}), found={found}");
+
+            if (found)
+                return bestY + markerSurfaceOffset;
+
             return fallbackY;
         }
 
