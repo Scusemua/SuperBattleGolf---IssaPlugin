@@ -60,6 +60,24 @@ namespace IssaPlugin.Items
             new HunterDroneShotMessage { DroneNetId = reader.ReadUInt() };
     }
 
+    /// <summary>
+    /// Sent by the owning client every frame while a Hunter Drone is their active lock-on target.
+    /// The server uses this to flag the next rocket for homing toward the nearest drone.
+    /// </summary>
+    public struct HunterDronePrepareHomingMessage : NetworkMessage { }
+
+    public static class HunterDronePrepareHomingMessageSerialization
+    {
+        public static void WriteHunterDronePrepareHomingMessage(
+            NetworkWriter writer,
+            HunterDronePrepareHomingMessage msg
+        ) { }
+
+        public static HunterDronePrepareHomingMessage ReadHunterDronePrepareHomingMessage(
+            NetworkReader reader
+        ) => new HunterDronePrepareHomingMessage { };
+    }
+
     // ── Server → All Clients ─────────────────────────────────────────────────
 
     /// <summary>

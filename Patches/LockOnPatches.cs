@@ -21,7 +21,8 @@ namespace IssaPlugin.Patches
             || t.GetComponent<BomberMarker>() != null
             || t.GetComponent<DonutMarker>() != null
             || t.GetComponent<BearMarker>() != null
-            || t.GetComponent<HarrierMarker>() != null;
+            || t.GetComponent<HarrierMarker>() != null
+            || t.GetComponent<HunterDroneMarker>() != null;
     }
 
     // ====================================================================
@@ -90,6 +91,7 @@ namespace IssaPlugin.Patches
         private static bool _wasTargetingDonut;
         private static bool _wasTargetingBear;
         private static bool _wasTargetingHarrier;
+        private static bool _wasTargetingHunterDrone;
 
         internal static void ResetTargetingState()
         {
@@ -98,6 +100,7 @@ namespace IssaPlugin.Patches
             _wasTargetingDonut = false;
             _wasTargetingBear = false;
             _wasTargetingHarrier = false;
+            _wasTargetingHunterDrone = false;
         }
 
         static MethodBase TargetMethod() =>
@@ -137,6 +140,11 @@ namespace IssaPlugin.Patches
                 __result
                 && bestLockOnTarget != null
                 && bestLockOnTarget.GetComponent<HarrierMarker>() != null;
+
+            bool nowTargetingHunterDrone =
+                __result
+                && bestLockOnTarget != null
+                && bestLockOnTarget.GetComponent<HunterDroneMarker>() != null;
 
             // Cache Camera.main once — it calls FindFirstObjectByType internally.
             var cam = Camera.main;
@@ -250,11 +258,19 @@ namespace IssaPlugin.Patches
             if (nowTargetingHarrier)
                 NetworkClient.Send(new HarrierPrepareHomingMessage());
 
+            // ---- Hunter Drone ----
+            if (nowTargetingHunterDrone && !_wasTargetingHunterDrone)
+                IssaPluginPlugin.Log.LogInfo("[LockOn] Locked onto Hunter Drone.");
+
+            if (nowTargetingHunterDrone)
+                NetworkClient.Send(new HunterDronePrepareHomingMessage());
+
             _wasTargetingGunship = nowTargetingGunship;
             _wasTargetingBomber = nowTargetingBomber;
             _wasTargetingDonut = nowTargetingDonut;
             _wasTargetingBear = nowTargetingBear;
             _wasTargetingHarrier = nowTargetingHarrier;
+            _wasTargetingHunterDrone = nowTargetingHunterDrone;
         }
     }
 
@@ -357,6 +373,22 @@ namespace IssaPlugin.Patches
                     );
                 }
             }
+
+            // ---- Hunter Drone homing ----
+            var hunterDroneBridge = launcher.GetComponent<HunterDroneNetworkBridge>();
+            if (hunterDroneBridge != null && hunterDroneBridge.PendingHunterDroneHoming)
+            {
+                var nearestDrone = FindNearestHunterDrone(__instance.transform.position);
+                if (nearestDrone != null)
+                {
+                    hunterDroneBridge.PendingHunterDroneHoming = false;
+                    var homing = __instance.gameObject.AddComponent<RocketHomingBehaviour>();
+                    homing.Target = nearestDrone.transform;
+                    IssaPluginPlugin.Log.LogInfo(
+                        $"[LockOn] Rocket homing toward Hunter Drone at {nearestDrone.transform.position}."
+                    );
+                }
+            }
         }
 
         private static BearMarker FindNearestBear(Vector3 from)
@@ -372,6 +404,25 @@ namespace IssaPlugin.Patches
                 {
                     bestDist = d;
                     best = bear;
+                }
+            }
+
+            return best;
+        }
+
+        private static HunterDroneMarker FindNearestHunterDrone(Vector3 from)
+        {
+            var drones = Object.FindObjectsByType<HunterDroneMarker>(FindObjectsSortMode.None);
+            HunterDroneMarker best = null;
+            float bestDist = float.MaxValue;
+
+            foreach (var drone in drones)
+            {
+                float d = Vector3.Distance(from, drone.transform.position);
+                if (d < bestDist)
+                {
+                    bestDist = d;
+                    best = drone;
                 }
             }
 

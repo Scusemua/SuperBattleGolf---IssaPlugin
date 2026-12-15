@@ -25,6 +25,13 @@ namespace IssaPlugin.Items
     {
         // ── Server state ──────────────────────────────────────────────────────
 
+        /// <summary>
+        /// Set by the server message handler for HunterDronePrepareHomingMessage while
+        /// the owning client has a hunter drone locked on. Consumed by RocketHomingPatch
+        /// when the next player-fired rocket spawns.
+        /// </summary>
+        public bool PendingHunterDroneHoming;
+
         private readonly List<GameObject> _activeDrones = new();
 
         // Reused across launches so server-side target selection allocates nothing.

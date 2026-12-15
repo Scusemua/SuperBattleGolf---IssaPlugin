@@ -1914,6 +1914,24 @@ namespace IssaPlugin.Patches
                 HunterDroneNetworkBridge.HandleDroneExploded
             );
 
+            Writer<HunterDronePrepareHomingMessage>.write =
+                HunterDronePrepareHomingMessageSerialization.WriteHunterDronePrepareHomingMessage;
+            Reader<HunterDronePrepareHomingMessage>.read =
+                HunterDronePrepareHomingMessageSerialization.ReadHunterDronePrepareHomingMessage;
+            if (NetworkServer.active)
+            {
+                NetworkServer.RegisterHandler<HunterDronePrepareHomingMessage>(
+                    (conn, msg) =>
+                    {
+                        var bridge = GetBridge<HunterDroneNetworkBridge>(conn);
+                        if (bridge != null)
+                        {
+                            bridge.PendingHunterDroneHoming = true;
+                        }
+                    }
+                );
+            }
+
             // ── Shape Shifter / Super Shape Shifter ──────────────────────────────
 
             // Client → Server: single-target request
