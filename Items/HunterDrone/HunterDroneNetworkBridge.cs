@@ -227,6 +227,8 @@ namespace IssaPlugin.Items
 
         public override void ServerHoleCleanup()
         {
+            PendingHunterDroneHoming = false;
+
             if (_activeDrones.Count > 0)
                 ForceServerCleanup();
         }
