@@ -125,9 +125,6 @@ namespace IssaPlugin.Items
                 }
             }
 
-            IssaPluginPlugin.Log.LogInfo(
-                $"[Lamborghini] Set up {colliders.Length} collider(s) on visual model."
-            );
         }
 
         public static void ApplyFull(GolfCartInfo cart, byte colorIndex)

@@ -32,12 +32,6 @@ namespace IssaPlugin.Items
             ItemHelper.DecrementAndRemove(inventory, slot);
             ItemHelper.SetCurrentItemUse(inventory, ItemUseType.None);
 
-            IssaPluginPlugin.Log.LogInfo(
-                $"[Lamborghini] OnUse: consumed from slot {slot}, "
-                    + $"IsUsingItemAtAll={inventory.IsUsingItemAtAll}, "
-                    + $"sending spawn request"
-            );
-
             NetworkClient.Send(new LamborghiniSpawnRequestMessage
             {
                 EquippedSlotIndex = slot

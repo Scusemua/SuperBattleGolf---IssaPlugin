@@ -57,16 +57,8 @@ namespace IssaPlugin.Items
                 else
                     _rearPivots.Add(pivot);
 
-                IssaPluginPlugin.Log.LogInfo(
-                    $"[Lamborghini] WheelAnimator: {(isFront ? "front" : "rear")} pivot "
-                    + $"for '{wheel.name}' at {meshCenter}"
-                );
             }
 
-            IssaPluginPlugin.Log.LogInfo(
-                $"[Lamborghini] WheelAnimator: {_frontPivots.Count} front, "
-                + $"{_rearPivots.Count} rear wheel pivots"
-            );
         }
 
         // wheelfr.smd.012 = front right, .015 = front left

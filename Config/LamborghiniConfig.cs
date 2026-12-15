@@ -96,7 +96,7 @@ namespace IssaPlugin
             SteeringTorque = cfg.Bind(
                 Section,
                 "SteeringTorque",
-                15000f,
+                3000f,
                 new ConfigDescription(
                     "Direct yaw torque applied when steering. Higher = sharper turns. " +
                     "This supplements the WheelCollider steering for snappier response.",

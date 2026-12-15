@@ -86,19 +86,7 @@ namespace IssaPlugin.Items
 
             cart.NetworkresponsiblePlayer = player;
 
-            IssaPluginPlugin.Log.LogInfo(
-                $"[Lamborghini] Spawned cart netId={cart.netId} at {cart.transform.position} "
-                    + $"for player {player.name}"
-            );
-
-            // Seat the player BEFORE applying visuals/physics — the game's
-            // ServerTryAssignPassengerToSeat may check settings state internally.
-            bool seated = GolfCartHelper.ServerSeatPlayer(cart, player, "Lamborghini");
-            IssaPluginPlugin.Log.LogInfo(
-                $"[Lamborghini] ServerSeatPlayer returned {seated}; "
-                    + $"player.IsUsingItemAtAll={player.Inventory?.IsUsingItemAtAll}, "
-                    + $"player.CanEnterGolfCart={player.CanEnterGolfCart()}"
-            );
+            GolfCartHelper.ServerSeatPlayer(cart, player, "Lamborghini");
 
             byte colorIndex = LamborghiniVisualSwap.PickRandomColorIndex();
             LamborghiniVisualSwap.ApplyFull(cart, colorIndex);
