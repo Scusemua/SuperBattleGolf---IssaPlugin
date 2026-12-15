@@ -1,6 +1,6 @@
 # IssaMod
 
-Adds **46 new items** to Super Battle Golf -- from an orbiting gunship you pilot from above, to a pack of angry attack bears. All items drop from standard item boxes and are fully configurable.
+Adds **47 new items** to Super Battle Golf -- from an orbiting gunship you pilot from above, to a pack of angry attack bears. All items drop from standard item boxes and are fully configurable.
 
 For more information as well as the mod's source code, please see [the mod's GitHub repository](https://github.com/Scusemua/SuperBattleGolf---IssaPlugin/).
 
@@ -169,9 +169,11 @@ A club, bat, bullet, golf cart, blast, or black hole knocks it off the chase and
 ### 🏎️ Lamborghini
 Use it and a Lamborghini spawns in front of you, automatically putting you in the driver's seat. It handles nothing like the golf cart -- much faster, far less drift, and heavier so it stays planted through turns. Other players can ride shotgun or sit on the roof.
 
-Each Lamborghini spawns in a random color from a palette of 13: red, blue, green, white, black, purple, pink, orange, yellow, cyan, dark emerald, Viola 30, and light pink. 
+Each Lamborghini spawns in a random color from a palette of thirteen: red, blue, green, white, black, purple, pink, orange, yellow, cyan, dark emerald, Viola 30, and light pink. The paint has a configurable metallic sheen.
 
 Hold Shift while driving to burn turbo fuel for a burst of forward speed, complete with jet exhaust out the back. Fuel is limited and does not recharge -- once it is gone, it is gone.
+
+If you drop the item before using it, a set of car keys hits the ground instead of a full-sized vehicle. Top speed, acceleration, steering, friction, mass, center of mass, turbo fuel, turbo force, and paint metallic are all configurable.
 
 ---
 

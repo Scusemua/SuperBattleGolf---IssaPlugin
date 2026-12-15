@@ -143,18 +143,18 @@ namespace IssaPlugin.Items
             var fwd = new WheelFrictionCurve
             {
                 stiffness = cfg.ForwardFrictionStiffness.Value,
-                extremumSlip = 0.4f,
+                extremumSlip = 0.1f,
                 extremumValue = 1f,
-                asymptoteSlip = 0.8f,
-                asymptoteValue = 0.5f,
+                asymptoteSlip = 1f,
+                asymptoteValue = 0.85f,
             };
             var side = new WheelFrictionCurve
             {
                 stiffness = cfg.SidewaysFrictionStiffness.Value,
-                extremumSlip = 0.2f,
+                extremumSlip = 0.1f,
                 extremumValue = 1f,
-                asymptoteSlip = 0.5f,
-                asymptoteValue = 0.75f,
+                asymptoteSlip = 1f,
+                asymptoteValue = 0.85f,
             };
             marker.CustomForwardFriction = fwd;
             marker.CustomSidewaysFriction = side;

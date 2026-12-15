@@ -47,7 +47,7 @@ namespace IssaPlugin
                 "MaxForwardSpeed",
                 50f,
                 new ConfigDescription(
-                    "Top forward speed of the Lamborghini (base golf cart is ~12).",
+                    "Top forward speed of the Lamborghini (base golf cart is 15).",
                     new AcceptableValueRange<float>(5f, 999f)
                 )
             );
@@ -57,7 +57,7 @@ namespace IssaPlugin
                 "MaxBackwardSpeed",
                 20f,
                 new ConfigDescription(
-                    "Top reverse speed of the Lamborghini (base golf cart is ~6).",
+                    "Top reverse speed of the Lamborghini (base golf cart is 12).",
                     new AcceptableValueRange<float>(1f, 999f)
                 )
             );
@@ -65,9 +65,9 @@ namespace IssaPlugin
             AccelerationTorque = cfg.Bind(
                 Section,
                 "AccelerationTorque",
-                5000f,
+                3500f,
                 new ConfigDescription(
-                    "Wheel torque applied when accelerating (base golf cart is ~400). " +
+                    "Wheel torque applied when accelerating (base golf cart is 2500). " +
                     "Needs to be high to overcome the vehicle mass.",
                     new AcceptableValueRange<float>(100f, 50000f)
                 )
@@ -78,7 +78,7 @@ namespace IssaPlugin
                 "MaxSteeringAngle",
                 25f,
                 new ConfigDescription(
-                    "Maximum steering angle in degrees. Lower = more stable at speed (base is ~40).",
+                    "Maximum steering angle in degrees. Lower = more stable at speed (base is 30).",
                     new AcceptableValueRange<float>(10f, 90f)
                 )
             );
@@ -107,9 +107,9 @@ namespace IssaPlugin
             SidewaysFrictionStiffness = cfg.Bind(
                 Section,
                 "SidewaysFrictionStiffness",
-                3.0f,
+                4.0f,
                 new ConfigDescription(
-                    "Sideways friction stiffness. Higher = less drift (base is ~1.0).",
+                    "Sideways friction stiffness. Higher = less drift (base is 2.5).",
                     new AcceptableValueRange<float>(0.1f, 10f)
                 )
             );
@@ -128,7 +128,7 @@ namespace IssaPlugin
             SuspensionDistance = cfg.Bind(
                 Section,
                 "SuspensionDistance",
-                0.35f,
+                0.15f,
                 new ConfigDescription(
                     "WheelCollider suspension travel in metres. " +
                     "Base cart is ~0.10. Higher = wheels stay grounded over bumps.",
@@ -139,7 +139,7 @@ namespace IssaPlugin
             SuspensionSpring = cfg.Bind(
                 Section,
                 "SuspensionSpring",
-                35000f,
+                50000f,
                 new ConfigDescription(
                     "Suspension spring force. Higher = stiffer ride, less body roll. " +
                     "Should scale with Mass — roughly 25-40x mass for a sporty feel.",
@@ -161,10 +161,10 @@ namespace IssaPlugin
             Mass = cfg.Bind(
                 Section,
                 "Mass",
-                1200f,
+                2500f,
                 new ConfigDescription(
                     "Rigidbody mass of the Lamborghini. Lower = snappier acceleration. " +
-                    "Base golf cart is ~1000.",
+                    "Base golf cart is 3000.",
                     new AcceptableValueRange<float>(200f, 10000f)
                 )
             );
@@ -172,7 +172,7 @@ namespace IssaPlugin
             CenterOfMassY = cfg.Bind(
                 Section,
                 "CenterOfMassY",
-                -0.5f,
+                -0.3f,
                 new ConfigDescription(
                     "Local Y offset of the center of mass. Lower = more planted, less tippy. Very low values (< -1) can cause asymmetric suspension loading.",
                     new AcceptableValueRange<float>(-5f, 2f)
@@ -182,9 +182,9 @@ namespace IssaPlugin
             CenterOfMassZ = cfg.Bind(
                 Section,
                 "CenterOfMassZ",
-                0.3f,
+                0f,
                 new ConfigDescription(
-                    "Local Z offset of the center of mass. Positive = forward, shifts weight onto front axle for better front grip and less rear wheelspin.",
+                    "Local Z offset of the center of mass. Positive = forward, negative = backward.",
                     new AcceptableValueRange<float>(-2f, 2f)
                 )
             );

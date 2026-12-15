@@ -21,9 +21,6 @@ namespace IssaPlugin.Items
         private static readonly FieldInfo BackRight =
             AccessTools.Field(typeof(GolfCartMovement), "backRightWheelCollider");
 
-        private static readonly FieldInfo ForwardInputField =
-            AccessTools.Field(typeof(GolfCartMovement), "forwardInput");
-
         private static float _nextLogTime;
 
         [HarmonyPostfix]
@@ -43,7 +40,6 @@ namespace IssaPlugin.Items
             ApplyFriction(bl, marker);
             ApplyFriction(br, marker);
 
-            ApplyBoost(__instance, marker);
             ApplySteeringBoost(__instance, marker);
             ApplyTurbo(__instance, marker);
 
@@ -145,40 +141,6 @@ namespace IssaPlugin.Items
                 movement.transform.up * steering * yawTorque * speedFactor,
                 ForceMode.Force
             );
-        }
-
-        private static void ApplyBoost(GolfCartMovement movement, LamborghiniMarker marker)
-        {
-            // The wheels now provide the primary drive via motorTorque. This boost
-            // only adds a gentle push at low speed to help the car feel responsive
-            // off the line, tapering to zero before the wheels would start slipping.
-            var rb = movement.GetComponent<Rigidbody>();
-            if (rb == null || rb.IsSleeping()) return;
-
-            int forwardInput = 0;
-            if (ForwardInputField != null)
-                forwardInput = (int)ForwardInputField.GetValue(movement);
-
-            if (forwardInput == 0) return;
-
-            var cfg = ModConfig.Lamborghini;
-            float currentSpeed = Vector3.Dot(
-                rb.linearVelocity, movement.transform.forward
-            );
-
-            float maxSpeed = forwardInput > 0
-                ? cfg.MaxForwardSpeed.Value
-                : cfg.MaxBackwardSpeed.Value;
-
-            float speedRatio = Mathf.Abs(currentSpeed) / maxSpeed;
-            if (speedRatio >= 1f) return;
-
-            // Smooth taper: full boost at standstill, linearly fading to zero at max
-            // speed. The 0.4 multiplier keeps the body force below what the tyres can
-            // transmit laterally, so sideways friction stiffness still governs cornering.
-            float boostForce = cfg.AccelerationTorque.Value * 0.4f * (1f - speedRatio);
-            Vector3 force = movement.transform.forward * forwardInput * boostForce;
-            rb.AddForce(force, ForceMode.Force);
         }
 
         private static void ApplyTurbo(GolfCartMovement movement, LamborghiniMarker marker)
