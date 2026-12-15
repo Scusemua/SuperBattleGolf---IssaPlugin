@@ -1331,6 +1331,7 @@ namespace IssaPlugin.Items
                 return;
             rb.isKinematic = true;
             rb.useGravity = false;
+            rb.interpolation = RigidbodyInterpolation.Interpolate;
         }
 
         /// Removes Mirror NetworkBehaviour and NetworkIdentity components from a
