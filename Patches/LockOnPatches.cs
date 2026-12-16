@@ -217,6 +217,30 @@ namespace IssaPlugin.Patches
                 }
             }
 
+            // ---- Hunter Drone fallback detection ----
+            // Uses the rate-limited cache so the common "no drone exists" case
+            // is a timestamp check, not a scene walk every frame.
+            if (!nowTargetingHunterDrone && !__result)
+            {
+                var droneMarker = OrbitalLaserAircraftHelpers.HunterDrone;
+                if (droneMarker != null)
+                {
+                    var lot = droneMarker.GetComponent<LockOnTarget>();
+                    if (lot != null && cam != null)
+                    {
+                        Vector3 toDrone = (
+                            droneMarker.transform.position - cam.transform.position
+                        ).normalized;
+                        if (Vector3.Dot(toDrone, cam.transform.forward) > 0.7f)
+                        {
+                            __result = true;
+                            bestLockOnTarget = lot;
+                            nowTargetingHunterDrone = true;
+                        }
+                    }
+                }
+            }
+
             // ---- Gunship ----
             if (nowTargetingGunship && !_wasTargetingGunship)
                 IssaPluginPlugin.Log.LogInfo("[LockOn] Locked onto AC130 gunship.");
