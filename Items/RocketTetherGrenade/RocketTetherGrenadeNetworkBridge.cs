@@ -259,8 +259,10 @@ namespace IssaPlugin.Items
                 session.RocketStartPos + Vector3.up * session.RocketSpeed * duration;
 
             // Apply explosion to non-player Rigidbodies (same as RocketTetherNetworkBridge).
-            foreach (var col in Physics.OverlapSphere(explosionPos, explosionRadius))
+            int expCount = Physics.OverlapSphereNonAlloc(explosionPos, explosionRadius, ItemHelper.OverlapBuffer);
+            for (int ei = 0; ei < expCount; ei++)
             {
+                var col = ItemHelper.OverlapBuffer[ei];
                 var rb = col.attachedRigidbody;
                 if (rb == null || rb.isKinematic)
                     continue;

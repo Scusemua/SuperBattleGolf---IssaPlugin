@@ -57,15 +57,17 @@ namespace IssaPlugin.Patches
             Vector3 explosionPos = __instance.NetworktargetPosition;
             float radius = GameManager.ItemSettings.OrbitalLaserExplosionMaxRange;
 
-            var hits = Physics.OverlapSphere(
+            int hitCount = Physics.OverlapSphereNonAlloc(
                 explosionPos,
                 radius,
+                ItemHelper.OverlapBuffer,
                 Physics.AllLayers,
                 QueryTriggerInteraction.Collide
             );
 
-            foreach (var col in hits)
+            for (int hi = 0; hi < hitCount; hi++)
             {
+                var col = ItemHelper.OverlapBuffer[hi];
                 var receiver = col.GetComponentInParent<BearHitReceiver>();
                 if (receiver == null)
                     continue;

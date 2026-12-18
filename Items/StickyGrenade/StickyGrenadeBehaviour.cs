@@ -126,15 +126,17 @@ namespace IssaPlugin.Items
 
             // ── Player / vehicle check ───────────────────────────────────
             // Use GunHittablesMask so we hit the same colliders that bullets do.
-            var playerHits = Physics.OverlapSphere(
+            int playerCount = Physics.OverlapSphereNonAlloc(
                 transform.position,
                 StickRadius,
+                ItemHelper.OverlapBuffer,
                 GameManager.LayerSettings.GunHittablesMask,
                 QueryTriggerInteraction.Ignore
             );
 
-            foreach (var col in playerHits)
+            for (int pi = 0; pi < playerCount; pi++)
             {
+                var col = ItemHelper.OverlapBuffer[pi];
                 // Skip our own colliders — the grenade is on Default layer which
                 // is included in GunHittablesMask, so it would otherwise stick to itself.
                 if (col.transform.IsChildOf(transform) || col.transform == transform)
@@ -163,15 +165,17 @@ namespace IssaPlugin.Items
             }
 
             // ── Terrain / static geometry check ─────────────────────────
-            var groundHits = Physics.OverlapSphere(
+            int groundCount = Physics.OverlapSphereNonAlloc(
                 transform.position,
                 StickRadius * 0.7f, // tighter radius for ground to avoid false triggers
+                ItemHelper.OverlapBuffer,
                 ItemHelper.GroundLayerMask,
                 QueryTriggerInteraction.Ignore
             );
 
-            foreach (var col in groundHits)
+            for (int gi = 0; gi < groundCount; gi++)
             {
+                var col = ItemHelper.OverlapBuffer[gi];
                 // Skip the grenade's own colliders — they share its layer and
                 // would otherwise trigger an immediate stick after grace time.
                 if (col.transform.IsChildOf(transform) || col.transform == transform)

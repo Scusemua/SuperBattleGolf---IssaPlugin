@@ -46,9 +46,10 @@ namespace IssaPlugin.Patches
     {
         static void Postfix(Rocket __instance, Vector3 worldPosition)
         {
-            var hits = Physics.OverlapSphere(
+            int hitCount = Physics.OverlapSphereNonAlloc(
                 worldPosition,
                 8f,
+                ItemHelper.OverlapBuffer,
                 Physics.AllLayers,
                 QueryTriggerInteraction.Collide
             );
@@ -64,8 +65,9 @@ namespace IssaPlugin.Patches
                 out NetworkConnectionToClient harrierSummonerConn
             );
 
-            foreach (var hit in hits)
+            for (int hi = 0; hi < hitCount; hi++)
             {
+                var hit = ItemHelper.OverlapBuffer[hi];
                 var ac130HitReceiver = hit.GetComponentInParent<AC130HitReceiver>();
                 if (ac130HitReceiver != null)
                 {
@@ -116,9 +118,9 @@ namespace IssaPlugin.Patches
             if (isHarrierShot && harrierSummonerConn != null)
             {
                 var notified = new List<PlayerInfo>();
-                foreach (var hit in hits)
+                for (int ni = 0; ni < hitCount; ni++)
                 {
-                    var pi = hit.GetComponentInParent<PlayerInfo>();
+                    var pi = ItemHelper.OverlapBuffer[ni].GetComponentInParent<PlayerInfo>();
                     if (pi != null && !notified.Contains(pi))
                     {
                         notified.Add(pi);

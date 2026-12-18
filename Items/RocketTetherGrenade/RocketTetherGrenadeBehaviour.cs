@@ -105,8 +105,10 @@ namespace IssaPlugin.Items
 
             var victims = new List<PlayerInfo>(maxVictims);
 
-            foreach (var col in Physics.OverlapSphere(landPos, blastRadius))
+            int overlapCount = Physics.OverlapSphereNonAlloc(landPos, blastRadius, ItemHelper.OverlapBuffer);
+            for (int oi = 0; oi < overlapCount; oi++)
             {
+                var col = ItemHelper.OverlapBuffer[oi];
                 if (victims.Count >= maxVictims)
                     break;
 

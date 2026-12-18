@@ -37,9 +37,10 @@ namespace IssaPlugin.Patches
 
             float range = ModConfig.Bear.MeleeHitRange.Value;
 
-            var colliders = Physics.OverlapSphere(
+            int hitCount = Physics.OverlapSphereNonAlloc(
                 swingCenter,
                 range,
+                ItemHelper.OverlapBuffer,
                 Physics.AllLayers,
                 QueryTriggerInteraction.Collide
             );
@@ -50,8 +51,9 @@ namespace IssaPlugin.Patches
 
             _hitWalls.Clear();
 
-            foreach (var col in colliders)
+            for (int hi = 0; hi < hitCount; hi++)
             {
+                var col = ItemHelper.OverlapBuffer[hi];
                 var chunk = col.GetComponentInParent<PlaceableWallDestructionBehaviour>();
                 if (chunk == null)
                     continue;

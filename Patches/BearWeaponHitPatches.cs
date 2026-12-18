@@ -114,15 +114,17 @@ namespace IssaPlugin.Patches
                     GameManager.GolfSettings.SwingHitBoxLocalCenter
                 );
 
-                var colliders = Physics.OverlapSphere(
+                int hitCount = Physics.OverlapSphereNonAlloc(
                     swingCenter,
                     ModConfig.Bear.MeleeHitRange.Value,
+                    ItemHelper.OverlapBuffer,
                     Physics.AllLayers,
                     QueryTriggerInteraction.Collide
                 );
 
-                foreach (var col in colliders)
+                for (int hi = 0; hi < hitCount; hi++)
                 {
+                    var col = ItemHelper.OverlapBuffer[hi];
                     var marker = col.GetComponentInParent<BearMarker>();
                     if (marker == null)
                         continue;
@@ -222,17 +224,19 @@ namespace IssaPlugin.Patches
                 GameManager.GolfSettings.SwingHitBoxLocalCenter
             );
 
-            var colliders = Physics.OverlapSphere(
+            int hitCount = Physics.OverlapSphereNonAlloc(
                 swingCenter,
                 ModConfig.Bear.MeleeHitRange.Value,
+                ItemHelper.OverlapBuffer,
                 Physics.AllLayers,
                 QueryTriggerInteraction.Collide
             );
 
             _compoundDedup.Clear();
 
-            foreach (var col in colliders)
+            for (int hi = 0; hi < hitCount; hi++)
             {
+                var col = ItemHelper.OverlapBuffer[hi];
                 var receiver = col.GetComponentInParent<BearHitReceiver>();
                 if (receiver == null)
                     continue;

@@ -12,6 +12,10 @@ namespace IssaPlugin.Items
 
         private static readonly RaycastHit[] raycastHitBuffer = new RaycastHit[30];
 
+        /// Shared buffer for Physics.OverlapSphereNonAlloc — avoids per-call
+        /// heap allocation. Safe because Unity physics runs single-threaded.
+        public static readonly Collider[] OverlapBuffer = new Collider[64];
+
         internal static void LogGroundMask()
         {
             IssaPluginPlugin.Log.LogInfo(

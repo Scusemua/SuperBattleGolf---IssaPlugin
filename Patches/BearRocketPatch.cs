@@ -110,9 +110,10 @@ namespace IssaPlugin.Patches
             try
             {
                 // Overlap sphere radius matches the existing rocket explosion patch.
-                var hits = Physics.OverlapSphere(
+                int hitCount = Physics.OverlapSphereNonAlloc(
                     worldPosition,
                     8f,
+                    ItemHelper.OverlapBuffer,
                     Physics.AllLayers,
                     QueryTriggerInteraction.Collide
                 );
@@ -121,8 +122,9 @@ namespace IssaPlugin.Patches
                 // (body + head + paw) don't trigger multiple hits for one explosion.
                 _notifiedBears.Clear();
 
-                foreach (var col in hits)
+                for (int hi = 0; hi < hitCount; hi++)
                 {
+                    var col = ItemHelper.OverlapBuffer[hi];
                     var receiver = col.GetComponentInParent<BearHitReceiver>();
                     if (receiver == null)
                         continue;

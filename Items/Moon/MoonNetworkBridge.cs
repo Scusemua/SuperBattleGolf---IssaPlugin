@@ -170,17 +170,19 @@ namespace IssaPlugin.Items
             float pullForce = ModConfig.Moon.PullForce.Value;
             float maxSpeed = ModConfig.Moon.MaxPullSpeed.Value;
 
-            var hits = Physics.OverlapSphere(
+            int hitCount = Physics.OverlapSphereNonAlloc(
                 _serverImpactPos,
                 pullRadius,
+                ItemHelper.OverlapBuffer,
                 Physics.DefaultRaycastLayers,
                 QueryTriggerInteraction.Ignore
             );
 
             _seenRigidbodies.Clear();
 
-            foreach (var col in hits)
+            for (int hi = 0; hi < hitCount; hi++)
             {
+                var col = ItemHelper.OverlapBuffer[hi];
                 if (col.GetComponentInParent<PlayerInfo>() != null)
                     continue;
                 if (col.GetComponentInParent<GolfBall>() == null)
@@ -218,9 +220,10 @@ namespace IssaPlugin.Items
                 float explosionForce = ModConfig.Moon.ExplosionForce.Value;
                 float explosionRadius = ModConfig.Moon.ExplosionRadius.Value;
 
-                var colliders = Physics.OverlapSphere(_serverImpactPos, explosionRadius);
-                foreach (var col in colliders)
+                int expCount = Physics.OverlapSphereNonAlloc(_serverImpactPos, explosionRadius, ItemHelper.OverlapBuffer);
+                for (int ei = 0; ei < expCount; ei++)
                 {
+                    var col = ItemHelper.OverlapBuffer[ei];
                     var rb = col.attachedRigidbody;
                     if (rb == null || rb.isKinematic)
                         continue;

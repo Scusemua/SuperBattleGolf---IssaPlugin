@@ -346,9 +346,10 @@ namespace IssaPlugin.Items
             float explosionForce = ModConfig.UfoAbduction.ExplosionForce.Value;
             float explosionRadius = ModConfig.UfoAbduction.ExplosionRadius.Value;
 
-            var colliders = Physics.OverlapSphere(_serverExplosionPos, explosionRadius);
-            foreach (var col in colliders)
+            int expCount = Physics.OverlapSphereNonAlloc(_serverExplosionPos, explosionRadius, ItemHelper.OverlapBuffer);
+            for (int ei = 0; ei < expCount; ei++)
             {
+                var col = ItemHelper.OverlapBuffer[ei];
                 var rb = col.attachedRigidbody;
                 if (rb == null || rb.isKinematic)
                     continue;

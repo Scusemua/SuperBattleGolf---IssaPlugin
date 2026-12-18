@@ -113,15 +113,17 @@ namespace IssaPlugin.Items
                 return;
 
             // Poll for ground contact using a tight overlap sphere.
-            var groundHits = Physics.OverlapSphere(
+            int groundCount = Physics.OverlapSphereNonAlloc(
                 transform.position,
                 StickRadius * 0.7f,
+                ItemHelper.OverlapBuffer,
                 ItemHelper.GroundLayerMask,
                 QueryTriggerInteraction.Ignore
             );
 
-            foreach (var col in groundHits)
+            for (int gi = 0; gi < groundCount; gi++)
             {
+                var col = ItemHelper.OverlapBuffer[gi];
                 if (col.transform.IsChildOf(transform) || col.transform == transform)
                     continue;
 
@@ -211,17 +213,19 @@ namespace IssaPlugin.Items
             // RocketHittablesMask / GunHittablesMask do not cover all relevant layers
             // (e.g. golf balls are typically on Default or a dedicated ball layer).
             // The Rigidbody null-check and player filter below handle exclusions.
-            var hits = Physics.OverlapSphere(
+            int hitCount = Physics.OverlapSphereNonAlloc(
                 blackHolePos,
                 SuckRadius,
+                ItemHelper.OverlapBuffer,
                 Physics.DefaultRaycastLayers,
                 QueryTriggerInteraction.Ignore
             );
 
             _seenRigidbodies.Clear();
 
-            foreach (var col in hits)
+            for (int hi = 0; hi < hitCount; hi++)
             {
+                var col = ItemHelper.OverlapBuffer[hi];
                 // Skip self
                 if (col.transform.IsChildOf(transform) || col.transform == transform)
                     continue;
@@ -292,17 +296,19 @@ namespace IssaPlugin.Items
             );
 
             // Apply random outward velocity to all non-player rigidbodies in range.
-            var hits = Physics.OverlapSphere(
+            int spitCount = Physics.OverlapSphereNonAlloc(
                 center,
                 SuckRadius,
+                ItemHelper.OverlapBuffer,
                 Physics.DefaultRaycastLayers,
                 QueryTriggerInteraction.Ignore
             );
 
             _seenRigidbodies.Clear();
 
-            foreach (var col in hits)
+            for (int si = 0; si < spitCount; si++)
             {
+                var col = ItemHelper.OverlapBuffer[si];
                 if (col.transform.IsChildOf(transform) || col.transform == transform)
                     continue;
                 if (col.GetComponentInParent<PlayerInfo>() != null)
