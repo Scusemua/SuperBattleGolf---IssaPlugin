@@ -229,7 +229,7 @@ namespace IssaPlugin.Items
                 // Apply explosion to non-player Rigidbodies.
                 // Player physics are client-authoritative; clients handle their own
                 // forces via RocketVictimDisconnectedMessage.
-                int expCount = Physics.OverlapSphereNonAlloc(explosionPos, explosionRadius, ItemHelper.OverlapBuffer);
+                int expCount = Physics.OverlapSphereNonAlloc(explosionPos, explosionRadius, ItemHelper.OverlapBuffer, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
                 for (int ei = 0; ei < expCount; ei++)
                 {
                     var col = ItemHelper.OverlapBuffer[ei];

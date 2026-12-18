@@ -220,7 +220,7 @@ namespace IssaPlugin.Items
                 float explosionForce = ModConfig.Moon.ExplosionForce.Value;
                 float explosionRadius = ModConfig.Moon.ExplosionRadius.Value;
 
-                int expCount = Physics.OverlapSphereNonAlloc(_serverImpactPos, explosionRadius, ItemHelper.OverlapBuffer);
+                int expCount = Physics.OverlapSphereNonAlloc(_serverImpactPos, explosionRadius, ItemHelper.OverlapBuffer, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
                 for (int ei = 0; ei < expCount; ei++)
                 {
                     var col = ItemHelper.OverlapBuffer[ei];
