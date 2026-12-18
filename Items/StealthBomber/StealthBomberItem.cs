@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using IssaPlugin.Network;
 using Mirror;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -551,6 +552,7 @@ namespace IssaPlugin.Items
             proxy.OnHitsExceeded = onShotDown;
 
             ItemHelper.SetLayerRecursive(bomberProxyGo, GameManager.LayerSettings.HittablesLayer);
+            ServerAuthoritativeTransform.Apply(bomberProxyGo, "StealthBomber");
             NetworkServer.Spawn(bomberProxyGo);
             return bomberProxyGo;
         }

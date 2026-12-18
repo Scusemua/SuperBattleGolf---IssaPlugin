@@ -139,7 +139,7 @@ namespace IssaPlugin.Items
             }
 
             // 1. Downward proximity raycast — catches terrain at any altitude.
-            if (Physics.Raycast(transform.position, Vector3.down, ImpactProximity))
+            if (Physics.Raycast(transform.position, Vector3.down, ImpactProximity, ItemHelper.GroundLayerMask))
             {
                 Impact();
                 return;
@@ -153,7 +153,7 @@ namespace IssaPlugin.Items
                 if (speed > 0.1f && vel.y < 0f)
                 {
                     float lookahead = speed * Time.fixedDeltaTime + ImpactProximity;
-                    if (Physics.Raycast(transform.position, vel.normalized, lookahead))
+                    if (Physics.Raycast(transform.position, vel.normalized, lookahead, ItemHelper.GroundLayerMask))
                     {
                         Impact();
                         return;

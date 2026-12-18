@@ -93,6 +93,9 @@ namespace IssaPlugin.Patches
         private static bool _wasTargetingHarrier;
         private static bool _wasTargetingHunterDrone;
 
+        private const float HomingSendInterval = 0.1f;
+        private static float _homingSendTimer;
+
         internal static void ResetTargetingState()
         {
             _wasTargetingGunship = false;
@@ -101,6 +104,7 @@ namespace IssaPlugin.Patches
             _wasTargetingBear = false;
             _wasTargetingHarrier = false;
             _wasTargetingHunterDrone = false;
+            _homingSendTimer = 0f;
         }
 
         static MethodBase TargetMethod() =>
@@ -241,53 +245,64 @@ namespace IssaPlugin.Patches
                 }
             }
 
-            // ---- Gunship ----
+            // ---- Rising-edge log messages ----
             if (nowTargetingGunship && !_wasTargetingGunship)
                 IssaPluginPlugin.Log.LogInfo("[LockOn] Locked onto AC130 gunship.");
-
-            // Send every frame while locked on, not just the rising edge.
-            // On a listen server, NetworkClient.Send() is buffered and processed
-            // at end-of-frame. If the player fires in the same frame they first
-            // lock on, ServerInitialize runs before the message is processed and
-            // PendingGunshipHoming would be false. Sending each frame guarantees
-            // the flag is set from the previous frame before any rocket fires.
-            if (nowTargetingGunship)
-                NetworkClient.Send(new AC130PrepareHomingMessage());
-
-            // ---- Bomber ----
             if (nowTargetingBomber && !_wasTargetingBomber)
                 IssaPluginPlugin.Log.LogInfo("[LockOn] Locked onto stealth bomber.");
-
-            if (nowTargetingBomber)
-                NetworkClient.Send(new BomberPrepareHomingMessage());
-
-            // ---- Donut ----
             if (nowTargetingDonut && !_wasTargetingDonut)
                 IssaPluginPlugin.Log.LogInfo("[LockOn] Locked onto Donut.");
-
-            if (nowTargetingDonut)
-                NetworkClient.Send(new DonutPrepareHomingMessage());
-
-            // ---- Bear ----
             if (nowTargetingBear && !_wasTargetingBear)
                 IssaPluginPlugin.Log.LogInfo("[LockOn] Locked onto Bear.");
-
-            if (nowTargetingBear)
-                NetworkClient.Send(new BearPrepareHomingMessage());
-
-            // ---- Harrier ----
             if (nowTargetingHarrier && !_wasTargetingHarrier)
                 IssaPluginPlugin.Log.LogInfo("[LockOn] Locked onto Harrier Jet.");
-
-            if (nowTargetingHarrier)
-                NetworkClient.Send(new HarrierPrepareHomingMessage());
-
-            // ---- Hunter Drone ----
             if (nowTargetingHunterDrone && !_wasTargetingHunterDrone)
                 IssaPluginPlugin.Log.LogInfo("[LockOn] Locked onto Hunter Drone.");
 
-            if (nowTargetingHunterDrone)
-                NetworkClient.Send(new HunterDronePrepareHomingMessage());
+            // ---- Rate-limited homing messages ----
+            // Send on the rising edge (first frame of lock-on) for immediate
+            // responsiveness, then at ~10 Hz to keep the server flag alive.
+            // On a listen server, NetworkClient.Send is buffered and processed
+            // at end-of-frame; sending on the rising edge plus periodically
+            // guarantees the flag is set before any rocket fires.
+            bool isRisingEdge =
+                (nowTargetingGunship && !_wasTargetingGunship)
+                || (nowTargetingBomber && !_wasTargetingBomber)
+                || (nowTargetingDonut && !_wasTargetingDonut)
+                || (nowTargetingBear && !_wasTargetingBear)
+                || (nowTargetingHarrier && !_wasTargetingHarrier)
+                || (nowTargetingHunterDrone && !_wasTargetingHunterDrone);
+
+            bool shouldSend = isRisingEdge;
+            if (!shouldSend)
+            {
+                _homingSendTimer -= Time.deltaTime;
+                if (_homingSendTimer <= 0f)
+                {
+                    shouldSend = true;
+                    _homingSendTimer = HomingSendInterval;
+                }
+            }
+            else
+            {
+                _homingSendTimer = HomingSendInterval;
+            }
+
+            if (shouldSend)
+            {
+                if (nowTargetingGunship)
+                    NetworkClient.Send(new AC130PrepareHomingMessage());
+                if (nowTargetingBomber)
+                    NetworkClient.Send(new BomberPrepareHomingMessage());
+                if (nowTargetingDonut)
+                    NetworkClient.Send(new DonutPrepareHomingMessage());
+                if (nowTargetingBear)
+                    NetworkClient.Send(new BearPrepareHomingMessage());
+                if (nowTargetingHarrier)
+                    NetworkClient.Send(new HarrierPrepareHomingMessage());
+                if (nowTargetingHunterDrone)
+                    NetworkClient.Send(new HunterDronePrepareHomingMessage());
+            }
 
             _wasTargetingGunship = nowTargetingGunship;
             _wasTargetingBomber = nowTargetingBomber;

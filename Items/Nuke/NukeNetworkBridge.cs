@@ -24,6 +24,7 @@ namespace IssaPlugin.Items
 
         private bool _serverRoutineActive;
         private Coroutine _serverRoutine;
+        private GameObject _serverBomb;
 
         // ================================================================
         //  Client → Server
@@ -81,6 +82,7 @@ namespace IssaPlugin.Items
                 yield break;
             }
 
+            _serverBomb = bombGo;
             ServerAuthoritativeTransform.Apply(bombGo, "Nuke");
             ItemHelper.SetLayerRecursive(bombGo, GameManager.LayerSettings.ItemsLayer);
             NetworkServer.Spawn(bombGo);
@@ -133,6 +135,7 @@ namespace IssaPlugin.Items
                 b?.Detonate();
             }
 
+            _serverBomb = null;
             _serverRoutineActive = false;
             _serverRoutine = null;
             IssaPluginPlugin.Log.LogInfo("[Nuke] Server routine complete.");
@@ -151,6 +154,12 @@ namespace IssaPlugin.Items
             {
                 StopCoroutine(_serverRoutine);
                 _serverRoutine = null;
+            }
+
+            if (_serverBomb != null)
+            {
+                NetworkServer.Destroy(_serverBomb);
+                _serverBomb = null;
             }
 
             _serverRoutineActive = false;
