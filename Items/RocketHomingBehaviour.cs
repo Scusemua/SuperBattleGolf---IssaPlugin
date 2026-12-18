@@ -23,6 +23,7 @@ namespace IssaPlugin.Items
         public float ProximityFuse = -1f;
 
         private Rigidbody _rb;
+        private float _timeSinceStart;
 
         private void Start()
         {
@@ -58,11 +59,19 @@ namespace IssaPlugin.Items
             if (distToTarget < 0.01f)
                 return;
 
-            // Mirror the game's own homing: rotate the velocity vector toward the
-            // target. Use the game's RocketMaxVelocityRotationPerSecond setting so
-            // the feel matches normal homing rockets.
+            _timeSinceStart += Time.fixedDeltaTime;
+
+            // Match the base game's homing ramp-up: Rocket.ApplyHoming scales
+            // turn rate by Min(1, timeSince / RocketPostLaunchFullHomingTime)
+            // so rockets don't snap to target immediately after launch.
+            float rampFactor = Mathf.Min(
+                1f,
+                _timeSinceStart / GameManager.ItemSettings.RocketPostLaunchFullHomingTime
+            );
+
             float maxRadiansDelta =
-                GameManager.ItemSettings.RocketMaxVelocityRotationPerSecond
+                rampFactor
+                * GameManager.ItemSettings.RocketMaxVelocityRotationPerSecond
                 * Time.fixedDeltaTime
                 * Mathf.Deg2Rad;
 
