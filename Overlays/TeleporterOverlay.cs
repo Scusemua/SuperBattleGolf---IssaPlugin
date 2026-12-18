@@ -266,5 +266,13 @@ namespace IssaPlugin.Overlays
                 normal = { textColor = new Color(0.3f, 0.7f, 1f, 0.85f) },
             };
         }
+
+        private void OnDestroy()
+        {
+            if (_bgTex != null) { Destroy(_bgTex); _bgTex = null; }
+            if (_vignetteRingTex != null) { Destroy(_vignetteRingTex); _vignetteRingTex = null; }
+            if (_scanlineTex != null) { Destroy(_scanlineTex); _scanlineTex = null; }
+            if (_noiseTex != null) { Destroy(_noiseTex); _noiseTex = null; }
+        }
     }
 }

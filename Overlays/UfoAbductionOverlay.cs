@@ -704,5 +704,12 @@ namespace IssaPlugin.Overlays
             tex.SetPixels32(pixels);
             tex.Apply(false);
         }
+
+        private void OnDestroy()
+        {
+            if (_targetingBgTex != null) { Destroy(_targetingBgTex); _targetingBgTex = null; }
+            if (_targetingScanlineTex != null) { Destroy(_targetingScanlineTex); _targetingScanlineTex = null; }
+            if (_targetingNoiseTex != null) { Destroy(_targetingNoiseTex); _targetingNoiseTex = null; }
+        }
     }
 }

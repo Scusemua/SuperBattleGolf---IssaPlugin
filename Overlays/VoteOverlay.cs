@@ -37,6 +37,8 @@ namespace IssaPlugin.Overlays
             _noOff,
             _submitStyle;
 
+        private Texture2D[] _ownedTextures;
+
         private void OnGUI()
         {
             if (!VoteManager.VoteActive)
@@ -183,6 +185,7 @@ namespace IssaPlugin.Overlays
             var dim = Tex(new Color(0.28f, 0.28f, 0.28f, 0.85f));
             var blue = Tex(new Color(0.15f, 0.35f, 0.75f, 1.00f));
             var blueHov = Tex(new Color(0.25f, 0.50f, 1.00f, 1.00f));
+            _ownedTextures = new[] { panelBg, greenOn, greenHov, redOn, redHov, dim, blue, blueHov };
 
             _panelStyle = new GUIStyle(GUI.skin.box) { normal = { background = panelBg } };
 
@@ -267,6 +270,15 @@ namespace IssaPlugin.Overlays
             t.SetPixel(0, 0, col);
             t.Apply();
             return t;
+        }
+
+        private void OnDestroy()
+        {
+            if (_ownedTextures == null)
+                return;
+            foreach (var tex in _ownedTextures)
+                if (tex != null) Destroy(tex);
+            _ownedTextures = null;
         }
     }
 }

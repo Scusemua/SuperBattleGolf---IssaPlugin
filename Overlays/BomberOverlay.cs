@@ -339,5 +339,13 @@ namespace IssaPlugin.Overlays
             tex.SetPixels32(_noisePixels);
             tex.Apply(false);
         }
+
+        private void OnDestroy()
+        {
+            if (_bgTex != null) { Destroy(_bgTex); _bgTex = null; }
+            if (_vignetteRingTex != null) { Destroy(_vignetteRingTex); _vignetteRingTex = null; }
+            if (_scanlineTex != null) { Destroy(_scanlineTex); _scanlineTex = null; }
+            if (_noiseTex != null) { Destroy(_noiseTex); _noiseTex = null; }
+        }
     }
 }

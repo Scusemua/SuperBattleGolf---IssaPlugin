@@ -210,5 +210,11 @@ namespace IssaPlugin.Overlays
 
             GUI.Label(new Rect(x, y - 20f, BoxWidth * 4f, 24f), name);
         }
+
+        private void OnDestroy()
+        {
+            if (_redTex != null) { Destroy(_redTex); _redTex = null; }
+            if (_greenTex != null) { Destroy(_greenTex); _greenTex = null; }
+        }
     }
 }

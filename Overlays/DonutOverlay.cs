@@ -605,5 +605,13 @@ namespace IssaPlugin.Overlays
                 _chargeStyle.normal.textColor = PinkBright;
             }
         }
+
+        private void OnDestroy()
+        {
+            if (_bgTex != null) Destroy(_bgTex);
+            if (_vignetteTex != null) Destroy(_vignetteTex);
+            if (_noiseTex != null) Destroy(_noiseTex);
+            if (_scanlineTex != null) Destroy(_scanlineTex);
+        }
     }
 }

@@ -633,5 +633,15 @@ namespace IssaPlugin
                 stepY = Mathf.Sin(angle * Mathf.Deg2Rad);
             }
         }
+
+        private void OnDestroy()
+        {
+            if (_bgTex != null) { Destroy(_bgTex); _bgTex = null; }
+            if (_vignetteRingTex != null) { Destroy(_vignetteRingTex); _vignetteRingTex = null; }
+            if (_scanlineTex != null) { Destroy(_scanlineTex); _scanlineTex = null; }
+            if (_noiseTex != null) { Destroy(_noiseTex); _noiseTex = null; }
+            if (_glassCrackTex != null) { Destroy(_glassCrackTex); _glassCrackTex = null; }
+            _glassCrackGenerated = false;
+        }
     }
 }
