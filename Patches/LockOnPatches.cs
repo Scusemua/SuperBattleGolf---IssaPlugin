@@ -73,6 +73,18 @@ namespace IssaPlugin.Patches
         }
     }
 
+    [System.Flags]
+    internal enum HomingTarget
+    {
+        None        = 0,
+        Gunship     = 1 << 0,
+        Bomber      = 1 << 1,
+        Donut       = 1 << 2,
+        Bear        = 1 << 3,
+        Harrier     = 1 << 4,
+        HunterDrone = 1 << 5,
+    }
+
     // ====================================================================
     //  Patch 3: PlayerGolfer.TryGetBestLockOnTarget (postfix)
     //
@@ -86,24 +98,14 @@ namespace IssaPlugin.Patches
     [HarmonyPatch]
     static class GunshipLockOnDetectionPatch
     {
-        private static bool _wasTargetingGunship;
-        private static bool _wasTargetingBomber;
-        private static bool _wasTargetingDonut;
-        private static bool _wasTargetingBear;
-        private static bool _wasTargetingHarrier;
-        private static bool _wasTargetingHunterDrone;
+        private static HomingTarget _wasTargeting;
 
         private const float HomingSendInterval = 0.1f;
         private static float _homingSendTimer;
 
         internal static void ResetTargetingState()
         {
-            _wasTargetingGunship = false;
-            _wasTargetingBomber = false;
-            _wasTargetingDonut = false;
-            _wasTargetingBear = false;
-            _wasTargetingHarrier = false;
-            _wasTargetingHunterDrone = false;
+            _wasTargeting = HomingTarget.None;
             _homingSendTimer = 0f;
         }
 
@@ -120,160 +122,66 @@ namespace IssaPlugin.Patches
             if (!__instance.isOwned)
                 return;
 
-            bool nowTargetingGunship =
-                __result
-                && bestLockOnTarget != null
-                && bestLockOnTarget.GetComponent<AC130GunshipMarker>() != null;
-
-            bool nowTargetingBomber =
-                __result
-                && bestLockOnTarget != null
-                && bestLockOnTarget.GetComponent<BomberMarker>() != null;
-
-            bool nowTargetingDonut =
-                __result
-                && bestLockOnTarget != null
-                && bestLockOnTarget.GetComponent<DonutMarker>() != null;
-
-            bool nowTargetingBear =
-                __result
-                && bestLockOnTarget != null
-                && bestLockOnTarget.GetComponent<BearMarker>() != null;
-
-            bool nowTargetingHarrier =
-                __result
-                && bestLockOnTarget != null
-                && bestLockOnTarget.GetComponent<HarrierMarker>() != null;
-
-            bool nowTargetingHunterDrone =
-                __result
-                && bestLockOnTarget != null
-                && bestLockOnTarget.GetComponent<HunterDroneMarker>() != null;
+            var nowTargeting = HomingTarget.None;
+            if (__result && bestLockOnTarget != null)
+            {
+                if (bestLockOnTarget.GetComponent<AC130GunshipMarker>() != null)
+                    nowTargeting |= HomingTarget.Gunship;
+                else if (bestLockOnTarget.GetComponent<BomberMarker>() != null)
+                    nowTargeting |= HomingTarget.Bomber;
+                else if (bestLockOnTarget.GetComponent<DonutMarker>() != null)
+                    nowTargeting |= HomingTarget.Donut;
+                else if (bestLockOnTarget.GetComponent<BearMarker>() != null)
+                    nowTargeting |= HomingTarget.Bear;
+                else if (bestLockOnTarget.GetComponent<HarrierMarker>() != null)
+                    nowTargeting |= HomingTarget.Harrier;
+                else if (bestLockOnTarget.GetComponent<HunterDroneMarker>() != null)
+                    nowTargeting |= HomingTarget.HunterDrone;
+            }
 
             // Cache Camera.main once — it calls FindFirstObjectByType internally.
             var cam = Camera.main;
 
-            // ---- Bomber fallback detection ----
-            // Uses the rate-limited OrbitalLaserAircraftHelpers cache so the common
-            // "no aircraft exists" case costs a timestamp comparison, not a scene walk.
-            if (!nowTargetingBomber && !__result)
-            {
-                var bomberMarker = OrbitalLaserAircraftHelpers.Bomber;
-                if (bomberMarker != null)
-                {
-                    var lot = bomberMarker.GetComponent<LockOnTarget>();
-                    if (lot != null && cam != null)
-                    {
-                        Vector3 toCraft = (
-                            bomberMarker.transform.position - cam.transform.position
-                        ).normalized;
-                        if (Vector3.Dot(toCraft, cam.transform.forward) > 0.7f)
-                        {
-                            __result = true;
-                            bestLockOnTarget = lot;
-                            nowTargetingBomber = true;
-                        }
-                    }
-                }
-            }
+            // ---- Fallback detection via cached markers ----
+            // When the base game's TryGetBestLockOnTarget didn't pick up one
+            // of our custom targets, check the rate-limited marker caches.
+            // The common "no aircraft exists" case costs a timestamp check,
+            // not a scene walk every frame.
+            if ((nowTargeting & HomingTarget.Bomber) == 0 && !__result)
+                TryFallbackLock(OrbitalLaserAircraftHelpers.Bomber, cam,
+                    HomingTarget.Bomber, ref __result, ref bestLockOnTarget, ref nowTargeting);
 
-            // ---- AC130 fallback detection ----
-            if (!nowTargetingGunship)
-            {
-                var gunshipMarker = OrbitalLaserAircraftHelpers.Gunship;
-                if (gunshipMarker != null)
-                {
-                    var lot = gunshipMarker.GetComponent<LockOnTarget>();
-                    if (lot != null && cam != null)
-                    {
-                        Vector3 toCraft = (
-                            gunshipMarker.transform.position - cam.transform.position
-                        ).normalized;
-                        if (Vector3.Dot(toCraft, cam.transform.forward) > 0.7f)
-                        {
-                            __result = true;
-                            bestLockOnTarget = lot;
-                            nowTargetingGunship = true;
-                        }
-                    }
-                }
-            }
+            if ((nowTargeting & HomingTarget.Gunship) == 0)
+                TryFallbackLock(OrbitalLaserAircraftHelpers.Gunship, cam,
+                    HomingTarget.Gunship, ref __result, ref bestLockOnTarget, ref nowTargeting);
 
-            // ---- Harrier fallback detection ----
-            if (!nowTargetingHarrier)
-            {
-                var harrierMarker = OrbitalLaserAircraftHelpers.HarrierMarker;
-                if (harrierMarker != null)
-                {
-                    var lot = harrierMarker.GetComponent<LockOnTarget>();
-                    if (lot != null && cam != null)
-                    {
-                        Vector3 toJet = (
-                            harrierMarker.transform.position - cam.transform.position
-                        ).normalized;
-                        if (Vector3.Dot(toJet, cam.transform.forward) > 0.7f)
-                        {
-                            __result = true;
-                            bestLockOnTarget = lot;
-                            nowTargetingHarrier = true;
-                        }
-                    }
-                }
-            }
+            if ((nowTargeting & HomingTarget.Harrier) == 0)
+                TryFallbackLock(OrbitalLaserAircraftHelpers.HarrierMarker, cam,
+                    HomingTarget.Harrier, ref __result, ref bestLockOnTarget, ref nowTargeting);
 
-            // ---- Hunter Drone fallback detection ----
-            // Uses the rate-limited cache so the common "no drone exists" case
-            // is a timestamp check, not a scene walk every frame.
-            if (!nowTargetingHunterDrone && !__result)
-            {
-                var droneMarker = OrbitalLaserAircraftHelpers.HunterDrone;
-                if (droneMarker != null)
-                {
-                    var lot = droneMarker.GetComponent<LockOnTarget>();
-                    if (lot != null && cam != null)
-                    {
-                        Vector3 toDrone = (
-                            droneMarker.transform.position - cam.transform.position
-                        ).normalized;
-                        if (Vector3.Dot(toDrone, cam.transform.forward) > 0.7f)
-                        {
-                            __result = true;
-                            bestLockOnTarget = lot;
-                            nowTargetingHunterDrone = true;
-                        }
-                    }
-                }
-            }
+            if ((nowTargeting & HomingTarget.HunterDrone) == 0 && !__result)
+                TryFallbackLock(OrbitalLaserAircraftHelpers.HunterDrone, cam,
+                    HomingTarget.HunterDrone, ref __result, ref bestLockOnTarget, ref nowTargeting);
 
             // ---- Rising-edge log messages ----
-            if (nowTargetingGunship && !_wasTargetingGunship)
+            HomingTarget rising = nowTargeting & ~_wasTargeting;
+            if ((rising & HomingTarget.Gunship) != 0)
                 IssaPluginPlugin.Log.LogInfo("[LockOn] Locked onto AC130 gunship.");
-            if (nowTargetingBomber && !_wasTargetingBomber)
+            if ((rising & HomingTarget.Bomber) != 0)
                 IssaPluginPlugin.Log.LogInfo("[LockOn] Locked onto stealth bomber.");
-            if (nowTargetingDonut && !_wasTargetingDonut)
+            if ((rising & HomingTarget.Donut) != 0)
                 IssaPluginPlugin.Log.LogInfo("[LockOn] Locked onto Donut.");
-            if (nowTargetingBear && !_wasTargetingBear)
+            if ((rising & HomingTarget.Bear) != 0)
                 IssaPluginPlugin.Log.LogInfo("[LockOn] Locked onto Bear.");
-            if (nowTargetingHarrier && !_wasTargetingHarrier)
+            if ((rising & HomingTarget.Harrier) != 0)
                 IssaPluginPlugin.Log.LogInfo("[LockOn] Locked onto Harrier Jet.");
-            if (nowTargetingHunterDrone && !_wasTargetingHunterDrone)
+            if ((rising & HomingTarget.HunterDrone) != 0)
                 IssaPluginPlugin.Log.LogInfo("[LockOn] Locked onto Hunter Drone.");
 
             // ---- Rate-limited homing messages ----
             // Send on the rising edge (first frame of lock-on) for immediate
             // responsiveness, then at ~10 Hz to keep the server flag alive.
-            // On a listen server, NetworkClient.Send is buffered and processed
-            // at end-of-frame; sending on the rising edge plus periodically
-            // guarantees the flag is set before any rocket fires.
-            bool isRisingEdge =
-                (nowTargetingGunship && !_wasTargetingGunship)
-                || (nowTargetingBomber && !_wasTargetingBomber)
-                || (nowTargetingDonut && !_wasTargetingDonut)
-                || (nowTargetingBear && !_wasTargetingBear)
-                || (nowTargetingHarrier && !_wasTargetingHarrier)
-                || (nowTargetingHunterDrone && !_wasTargetingHunterDrone);
-
-            bool shouldSend = isRisingEdge;
+            bool shouldSend = rising != HomingTarget.None;
             if (!shouldSend)
             {
                 _homingSendTimer -= Time.deltaTime;
@@ -290,26 +198,39 @@ namespace IssaPlugin.Patches
 
             if (shouldSend)
             {
-                if (nowTargetingGunship)
+                if ((nowTargeting & HomingTarget.Gunship) != 0)
                     NetworkClient.Send(new AC130PrepareHomingMessage());
-                if (nowTargetingBomber)
+                if ((nowTargeting & HomingTarget.Bomber) != 0)
                     NetworkClient.Send(new BomberPrepareHomingMessage());
-                if (nowTargetingDonut)
+                if ((nowTargeting & HomingTarget.Donut) != 0)
                     NetworkClient.Send(new DonutPrepareHomingMessage());
-                if (nowTargetingBear)
+                if ((nowTargeting & HomingTarget.Bear) != 0)
                     NetworkClient.Send(new BearPrepareHomingMessage());
-                if (nowTargetingHarrier)
+                if ((nowTargeting & HomingTarget.Harrier) != 0)
                     NetworkClient.Send(new HarrierPrepareHomingMessage());
-                if (nowTargetingHunterDrone)
+                if ((nowTargeting & HomingTarget.HunterDrone) != 0)
                     NetworkClient.Send(new HunterDronePrepareHomingMessage());
             }
 
-            _wasTargetingGunship = nowTargetingGunship;
-            _wasTargetingBomber = nowTargetingBomber;
-            _wasTargetingDonut = nowTargetingDonut;
-            _wasTargetingBear = nowTargetingBear;
-            _wasTargetingHarrier = nowTargetingHarrier;
-            _wasTargetingHunterDrone = nowTargetingHunterDrone;
+            _wasTargeting = nowTargeting;
+        }
+
+        private static void TryFallbackLock(
+            Component marker, Camera cam, HomingTarget flag,
+            ref bool result, ref LockOnTarget bestTarget, ref HomingTarget nowTargeting)
+        {
+            if (marker == null || cam == null)
+                return;
+            var lot = marker.GetComponent<LockOnTarget>();
+            if (lot == null)
+                return;
+            Vector3 toTarget = (marker.transform.position - cam.transform.position).normalized;
+            if (Vector3.Dot(toTarget, cam.transform.forward) > 0.7f)
+            {
+                result = true;
+                bestTarget = lot;
+                nowTargeting |= flag;
+            }
         }
     }
 
