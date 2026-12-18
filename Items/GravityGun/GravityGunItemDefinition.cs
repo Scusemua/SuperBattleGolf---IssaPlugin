@@ -25,6 +25,7 @@ namespace IssaPlugin.Items
         public override int MaxUses => (int)ModConfig.GravityGun.Uses.Value;
 
         public override float DefaultPoolWeight => 5f;
+        public override bool CanUsageAffectBalls => true;
 
         public override float GetDefaultPoolWeight(int poolIndex) => poolIndex switch
         {

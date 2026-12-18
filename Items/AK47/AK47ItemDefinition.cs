@@ -16,6 +16,8 @@ namespace IssaPlugin.Items
         public override float DefaultPoolWeight => 5f;
         public override bool CanHitProjectiles => true;
         public override bool CanBreakBreakableIce => true;
+        public override bool CanUsageAffectBalls => true;
+        public override bool HitTransfersToGolfCartPassengers => true;
 
         public override float GetDefaultPoolWeight(int poolIndex) =>
             poolIndex switch

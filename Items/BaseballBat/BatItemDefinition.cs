@@ -14,6 +14,8 @@ namespace IssaPlugin.Items
         public override int MaxUses => (int)ModConfig.BaseballBat.Uses.Value;
         public override float DefaultPoolWeight => 15f;
         public override bool CanBreakBreakableIce => true;
+        public override bool CanUsageAffectBalls => true;
+        public override bool HitTransfersToGolfCartPassengers => true;
         public override Key GiveKey => ModConfig.BaseballBat.GiveKey.Value;
         public override EquipmentType EquipmentType => EquipmentType.GolfClub;
 

@@ -270,8 +270,8 @@ namespace IssaPlugin.Items
             AccessTools.Property(t, "CanBreakBreakableIce").SetValue(data, def.CanBreakBreakableIce);
             AccessTools.Property(t, "NonAimUse").SetValue(data, ItemNonAimingUse.None);
             AccessTools.Property(t, "AirhornReaction").SetValue(data, ItemAirhornReaction.None);
-            AccessTools.Property(t, "CanUsageAffectBalls").SetValue(data, false);
-            AccessTools.Property(t, "HitTransfersToGolfCartPassengers").SetValue(data, false);
+            AccessTools.Property(t, "CanUsageAffectBalls").SetValue(data, def.CanUsageAffectBalls);
+            AccessTools.Property(t, "HitTransfersToGolfCartPassengers").SetValue(data, def.HitTransfersToGolfCartPassengers);
             AccessTools.Property(t, "FlourishFrames").SetValue(data, 0f);
             // AccessTools.Property(t, "ConsumptionEffectStartTime").SetValue(data, 0f);
             // AccessTools.Property(t, "PostConsumptionEffectStartTime").SetValue(data, 0f);

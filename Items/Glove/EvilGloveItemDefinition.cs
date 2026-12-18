@@ -19,6 +19,8 @@ namespace IssaPlugin.Items
 
         // Tier 3 / Rare
         public override float DefaultPoolWeight => 5f;
+        public override bool CanUsageAffectBalls => true;
+        public override bool HitTransfersToGolfCartPassengers => true;
 
         public override float GetDefaultPoolWeight(int poolIndex) =>
             poolIndex switch

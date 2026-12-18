@@ -13,6 +13,8 @@ namespace IssaPlugin.Items
         public override GameObject HeldModelPrefab => AssetLoader.TeddyBearPrefab;
         public override int MaxUses => (int)ModConfig.Bear.Uses.Value;
         public override float DefaultPoolWeight => 3f;
+        public override bool CanUsageAffectBalls => true;
+        public override bool HitTransfersToGolfCartPassengers => true;
 
         public override float GetDefaultPoolWeight(int poolIndex) => poolIndex switch
         {

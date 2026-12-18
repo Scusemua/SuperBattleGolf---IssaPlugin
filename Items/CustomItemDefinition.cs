@@ -89,6 +89,8 @@ namespace IssaPlugin.Items
         public virtual bool IsExplosive => false;
         public virtual bool CanHitProjectiles => false;
         public virtual bool CanBreakBreakableIce => false;
+        public virtual bool CanUsageAffectBalls => false;
+        public virtual bool HitTransfersToGolfCartPassengers => false;
 
         // Game integration
         public virtual EquipmentType EquipmentType => EquipmentType.RocketLauncher;
