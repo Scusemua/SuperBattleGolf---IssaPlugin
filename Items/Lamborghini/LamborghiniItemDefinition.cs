@@ -13,7 +13,7 @@ namespace IssaPlugin.Items
         public override Sprite Icon => AssetLoader.LamborghiniIcon;
         public override GameObject HeldModelPrefab => AssetLoader.LamborghiniHeldPrefab;
 
-        public override int MaxUses => 1;
+        public override int MaxUses => (int)ModConfig.Lamborghini.Uses.Value;
         public override float DroppedModelScale => 1f;
         public override float DefaultPoolWeight => 3f;
 

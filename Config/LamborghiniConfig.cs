@@ -7,6 +7,7 @@ namespace IssaPlugin
     {
         private const string Section = "Lamborghini";
 
+        public ConfigEntry<float> Uses { get; private set; }
         public ConfigEntry<Key> GiveKey { get; private set; }
 
         public ConfigEntry<float> MaxForwardSpeed { get; private set; }
@@ -35,6 +36,8 @@ namespace IssaPlugin
 
         public LamborghiniConfig(ConfigFile cfg, GlobalConfig global)
         {
+            Uses = cfg.Bind(Section, "Uses", 1f, "Number of uses per Lamborghini item pickup.");
+
             GiveKey = cfg.Bind(
                 Section,
                 "GiveKey",
