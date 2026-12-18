@@ -308,6 +308,10 @@ namespace IssaPlugin.Patches
     [HarmonyPatch(typeof(OrbitalLaser), "ServerActivate")]
     static class OrbitalLaserServerActivatePatch
     {
+        private static readonly FieldInfo OwnerField = AccessTools.Field(typeof(OrbitalLaser), "owner");
+        private static readonly FieldInfo ItemUseIdField = AccessTools.Field(typeof(OrbitalLaser), "itemUseId");
+        private static readonly FieldInfo ActivationTimestampField = AccessTools.Field(typeof(OrbitalLaser), "activationTimestamp");
+
         static Transform FindClosestAircraft(Vector3 fallbackWorldPosition, out System.Action onHit)
         {
             Transform bestAircraft = null;
@@ -379,23 +383,9 @@ namespace IssaPlugin.Patches
 
             if (fallbackWorldPosition == DonutNetworkBridge.DonutLaserTargetVector)
             {
-                var ownerField = typeof(OrbitalLaser).GetField(
-                    "owner",
-                    BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance
-                );
-                ownerField.SetValue(__instance, owner);
-
-                var itemUseIdField = typeof(OrbitalLaser).GetField(
-                    "itemUseId",
-                    BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance
-                );
-                itemUseIdField.SetValue(__instance, itemUseId);
-
-                var activationTimestampField = typeof(OrbitalLaser).GetField(
-                    "activationTimestamp",
-                    BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance
-                );
-                activationTimestampField.SetValue(__instance, Time.timeAsDouble);
+                OwnerField.SetValue(__instance, owner);
+                ItemUseIdField.SetValue(__instance, itemUseId);
+                ActivationTimestampField.SetValue(__instance, Time.timeAsDouble);
 
                 __instance.NetworktargetPosition = fallbackWorldPosition;
                 return false;
