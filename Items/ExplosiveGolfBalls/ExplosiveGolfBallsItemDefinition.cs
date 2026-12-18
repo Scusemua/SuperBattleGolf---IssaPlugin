@@ -15,6 +15,8 @@ namespace IssaPlugin.Items
 
         public override int MaxUses => (int)ModConfig.ExplosiveGolfBalls.Uses.Value;
         public override float DefaultPoolWeight => 10f;
+        public override bool IsExplosive => true;
+        public override bool CanBreakBreakableIce => true;
         public override Key GiveKey => ModConfig.ExplosiveGolfBalls.GiveKey.Value;
 
         // Passive item: the patch in ExplosiveGolfBallsPatches consumes uses at swing time.

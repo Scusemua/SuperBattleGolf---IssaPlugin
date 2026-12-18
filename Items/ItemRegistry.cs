@@ -265,7 +265,9 @@ namespace IssaPlugin.Items
             AccessTools.Property(t, "Icon").SetValue(data, def.Icon);
             AccessTools.Property(t, "Prefab").SetValue(data, def.HeldModelPrefab);
             AccessTools.Property(t, "AnimatorOverrideController").SetValue(data, null);
-            AccessTools.Property(t, "IsExplosive").SetValue(data, false);
+            AccessTools.Property(t, "IsExplosive").SetValue(data, def.IsExplosive);
+            AccessTools.Property(t, "CanHitProjectiles").SetValue(data, def.CanHitProjectiles);
+            AccessTools.Property(t, "CanBreakBreakableIce").SetValue(data, def.CanBreakBreakableIce);
             AccessTools.Property(t, "NonAimUse").SetValue(data, ItemNonAimingUse.None);
             AccessTools.Property(t, "AirhornReaction").SetValue(data, ItemAirhornReaction.None);
             AccessTools.Property(t, "CanUsageAffectBalls").SetValue(data, false);

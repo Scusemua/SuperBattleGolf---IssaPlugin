@@ -14,6 +14,8 @@ namespace IssaPlugin.Items
             AssetLoader.SuperDonutHandheldPrefab ?? AssetLoader.DonutHandheldPrefab;
         public override int MaxUses => (int)ModConfig.SuperDonut.Uses.Value;
         public override float DefaultPoolWeight => 1f;
+        public override bool IsExplosive => true;
+        public override bool CanBreakBreakableIce => true;
 
         public override float GetDefaultPoolWeight(int poolIndex) => poolIndex switch
         {

@@ -13,6 +13,8 @@ namespace IssaPlugin.Items
         public override GameObject HeldModelPrefab => AssetLoader.NuclearDetonatorPrefab;
         public override int MaxUses => (int)ModConfig.Nuke.Uses.Value;
         public override float DefaultPoolWeight => 5f;
+        public override bool IsExplosive => true;
+        public override bool CanBreakBreakableIce => true;
 
         public override float GetDefaultPoolWeight(int poolIndex) => poolIndex switch
         {

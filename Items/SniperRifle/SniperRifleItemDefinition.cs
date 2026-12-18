@@ -14,6 +14,8 @@ namespace IssaPlugin.Items
         public override bool UseRocketIconFallback => false; // uses pistol fallback
         public override int MaxUses => (int)ModConfig.SniperRifle.Uses.Value;
         public override float DefaultPoolWeight => 10f;
+        public override bool CanHitProjectiles => true;
+        public override bool CanBreakBreakableIce => true;
 
         public override float GetDefaultPoolWeight(int poolIndex) => poolIndex switch
         {

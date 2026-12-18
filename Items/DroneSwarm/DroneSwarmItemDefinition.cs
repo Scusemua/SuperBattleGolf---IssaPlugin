@@ -13,6 +13,8 @@ namespace IssaPlugin.Items
         public override int MaxUses => (int)ModConfig.DroneSwarm.Uses.Value;
 
         public override float DefaultPoolWeight => 1f;
+        public override bool IsExplosive => true;
+        public override bool CanBreakBreakableIce => true;
 
         public override float GetDefaultPoolWeight(int poolIndex) => poolIndex switch
         {

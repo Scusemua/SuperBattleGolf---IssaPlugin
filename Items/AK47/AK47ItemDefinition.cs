@@ -14,6 +14,8 @@ namespace IssaPlugin.Items
         public override bool UseRocketIconFallback => false;
         public override int MaxUses => (int)ModConfig.AK47.Uses.Value;
         public override float DefaultPoolWeight => 5f;
+        public override bool CanHitProjectiles => true;
+        public override bool CanBreakBreakableIce => true;
 
         public override float GetDefaultPoolWeight(int poolIndex) =>
             poolIndex switch

@@ -13,6 +13,8 @@ namespace IssaPlugin.Items
         public override GameObject HeldModelPrefab => AssetLoader.Ac130TabletPrefab;
         public override int MaxUses => (int)ModConfig.AC130.Uses.Value;
         public override float DefaultPoolWeight => 3f;
+        public override bool IsExplosive => true;
+        public override bool CanBreakBreakableIce => true;
 
         public override float GetDefaultPoolWeight(int poolIndex) => poolIndex switch
         {

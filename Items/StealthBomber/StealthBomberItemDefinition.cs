@@ -12,6 +12,8 @@ namespace IssaPlugin.Items
         public override GameObject HeldModelPrefab => AssetLoader.BomberTabletPrefab;
         public override int MaxUses => (int)ModConfig.StealthBomber.Uses.Value;
         public override float DefaultPoolWeight => 10f;
+        public override bool IsExplosive => true;
+        public override bool CanBreakBreakableIce => true;
 
         public override float GetDefaultPoolWeight(int poolIndex) =>
             poolIndex switch

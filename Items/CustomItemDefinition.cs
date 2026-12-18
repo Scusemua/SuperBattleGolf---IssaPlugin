@@ -81,6 +81,15 @@ namespace IssaPlugin.Items
             set => ModConfig.SetItemEnabled(ItemType, value);
         }
 
+        // ── Base-game ItemData flags ────────────────────────────────────────
+        // These feed into ItemRegistry.CreateItemData so the base game's own
+        // systems (Rocket.OnServerWasHitByItem, BreakableIce, ball warnings)
+        // interact with custom items correctly.
+
+        public virtual bool IsExplosive => false;
+        public virtual bool CanHitProjectiles => false;
+        public virtual bool CanBreakBreakableIce => false;
+
         // Game integration
         public virtual EquipmentType EquipmentType => EquipmentType.RocketLauncher;
 
