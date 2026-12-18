@@ -163,7 +163,7 @@ namespace IssaPlugin.Items
             _ni = GetComponent<NetworkIdentity>();
             _selector = new BearTargetSelector();
 
-            _obstacleMask = LayerMask.GetMask("Default", "Terrain");
+            _obstacleMask = LayerMask.GetMask("Default", "Terrain", "Terrain additions", "Interactables", "Environment");
 
             if (_animator != null)
             {
