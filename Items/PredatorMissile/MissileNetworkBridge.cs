@@ -259,6 +259,24 @@ namespace IssaPlugin.Items
             _serverMissileActive = false;
         }
 
+        public override void OnStopServer()
+        {
+            if (!_serverMissileActive)
+                return;
+
+            StopAllCoroutines();
+
+            if (_activeRocket != null && _activeRocket.gameObject != null)
+            {
+                PredatorMissileItem.ActiveMissileRockets.Remove(_activeRocket);
+                NetworkServer.Destroy(_activeRocket.gameObject);
+            }
+
+            _activeRocket = null;
+            _activeRocketRigidbody = null;
+            _serverMissileActive = false;
+        }
+
         public override void ClientHoleCleanup()
         {
             if (!_isSteering)
