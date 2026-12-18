@@ -58,6 +58,11 @@ namespace IssaPlugin.Items
         private float _bulletLockUntil;
         private int _groundMask;
 
+        public static int ActiveCount { get; private set; }
+
+        private void OnEnable() => ActiveCount++;
+        private void OnDisable() => ActiveCount--;
+
         private static readonly RaycastHit[] GroundHits = new RaycastHit[64];
         private static readonly Collider[] CartOverlap = new Collider[64];
         private static readonly Dictionary<int, Vector3> CartPositions = new Dictionary<int, Vector3>();

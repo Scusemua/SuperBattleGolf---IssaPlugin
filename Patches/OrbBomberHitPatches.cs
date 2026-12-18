@@ -178,7 +178,7 @@ namespace IssaPlugin.Patches
     {
         static void Postfix(Rocket __instance, Vector3 worldPosition)
         {
-            if (!NetworkServer.active || __instance == null)
+            if (!NetworkServer.active || __instance == null || OrbBomberBehaviour.ActiveCount <= 0)
                 return;
 
             float scale = Mathf.Max(1f, ExplosionScaler.GetScale(__instance));
