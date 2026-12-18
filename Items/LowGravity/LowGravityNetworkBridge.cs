@@ -160,8 +160,21 @@ namespace IssaPlugin.Items
             GlobalServerHoleCleanup();
         }
 
-        public override void ClientHoleCleanup() /* Runs on client */
-        { }
+        public override void ClientHoleCleanup()
+        {
+            if (!LowGravityItem.IsActive)
+                return;
+
+            RenderSettings.fogColor = _savedFogColor;
+            RenderSettings.fogDensity = _savedFogDensity;
+            RenderSettings.fog = _savedFog;
+            if (!_deferAmbientToNight)
+                RenderSettings.ambientLight = _savedAmbientLight;
+            _deferAmbientToNight = false;
+
+            LowGravityItem.IsActive = false;
+            LowGravityOverlay.Instance?.SetActive(false);
+        }
 
         public override void OnStopServer()
         {

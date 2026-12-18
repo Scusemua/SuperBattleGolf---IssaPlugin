@@ -162,8 +162,23 @@ namespace IssaPlugin.Items
             GlobalServerHoleCleanup();
         }
 
-        // Runs on client
-        public override void ClientHoleCleanup() { }
+        // Runs on client — defensively restore RenderSettings in case the
+        // FreezeEndMessage was lost or arrived out of order.
+        public override void ClientHoleCleanup()
+        {
+            if (!FreezeItem.IsFrozen)
+                return;
+
+            RenderSettings.fogColor = _savedFogColor;
+            RenderSettings.fogDensity = _savedFogDensity;
+            RenderSettings.fog = _savedFog;
+            if (!_deferAmbientToNight)
+                RenderSettings.ambientLight = _savedAmbientLight;
+            _deferAmbientToNight = false;
+
+            FreezeItem.IsFrozen = false;
+            FreezeOverlay.Instance?.SetFrozen(false);
+        }
 
         public override void OnStopServer()
         {
