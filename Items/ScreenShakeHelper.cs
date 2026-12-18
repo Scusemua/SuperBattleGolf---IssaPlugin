@@ -25,22 +25,26 @@ namespace IssaPlugin.Items
                 BindingFlags.NonPublic | BindingFlags.Instance
             );
 
+        private static ScreenshakeSettings _cachedSettings;
+
         public static void ApplyScreenShake(float intensity)
         {
             if (intensity <= 0f)
                 return;
 
-            var settings = ScriptableObject.CreateInstance<ScreenshakeSettings>();
-            ScreenShakeHelper.ShakeDurationField?.SetValue(settings, 0.35f);
-            ScreenShakeHelper.ShakePositionCurveField?.SetValue(
-                settings,
+            if (_cachedSettings == null)
+                _cachedSettings = ScriptableObject.CreateInstance<ScreenshakeSettings>();
+
+            ShakeDurationField?.SetValue(_cachedSettings, 0.35f);
+            ShakePositionCurveField?.SetValue(
+                _cachedSettings,
                 AnimationCurve.EaseInOut(0f, intensity, 1f, 0f)
             );
-            ScreenShakeHelper.ShakeRotationCurveField?.SetValue(
-                settings,
+            ShakeRotationCurveField?.SetValue(
+                _cachedSettings,
                 AnimationCurve.EaseInOut(0f, intensity * 15f, 1f, 0f)
             );
-            CameraModuleController.Shake(settings);
+            CameraModuleController.Shake(_cachedSettings);
         }
     }
 }
