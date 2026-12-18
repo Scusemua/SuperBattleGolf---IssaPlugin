@@ -31,6 +31,9 @@ namespace IssaPlugin.Patches
 
         private static readonly int TerrainLayer = LayerMask.NameToLayer("Terrain");
         private static readonly int DefaultLayer = LayerMask.NameToLayer("Default");
+        private static readonly int TerrainAdditionsLayer = LayerMask.NameToLayer("Terrain additions");
+        private static readonly int InteractablesLayer = LayerMask.NameToLayer("Interactables");
+        private static readonly int EnvironmentLayer = LayerMask.NameToLayer("Environment");
 
         private void Awake()
         {
@@ -71,7 +74,11 @@ namespace IssaPlugin.Patches
             if (col is TerrainCollider)
                 return true;
             int layer = col.gameObject.layer;
-            return layer == TerrainLayer || layer == DefaultLayer;
+            return layer == TerrainLayer
+                || layer == DefaultLayer
+                || layer == TerrainAdditionsLayer
+                || layer == InteractablesLayer
+                || layer == EnvironmentLayer;
         }
 
         private void ApplyIceMaterials()
