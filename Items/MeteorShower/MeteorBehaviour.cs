@@ -78,14 +78,13 @@ namespace IssaPlugin.Items
             if (Acceleration > 0f)
                 _currentSpeed += Acceleration * Time.fixedDeltaTime;
 
-            Vector3 step = _direction * _currentSpeed * Time.fixedDeltaTime;
-            _rb.MovePosition(transform.position + step);
+            float stepDist = _currentSpeed * Time.fixedDeltaTime;
 
             int hitCount = Physics.RaycastNonAlloc(
                 transform.position,
                 _direction,
                 _hitBuffer,
-                GroundProximityDistance,
+                stepDist + GroundProximityDistance,
                 ItemHelper.GroundLayerMask,
                 QueryTriggerInteraction.Ignore
             );
@@ -96,9 +95,12 @@ namespace IssaPlugin.Items
                 if (hit.normal.y < MinGroundNormalY)
                     continue;
 
+                _rb.MovePosition(hit.point);
                 Detonate();
                 return;
             }
+
+            _rb.MovePosition(transform.position + _direction * stepDist);
         }
 
         // ── Detonation ────────────────────────────────────────────────────────
