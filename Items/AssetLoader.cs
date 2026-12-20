@@ -758,8 +758,7 @@ namespace IssaPlugin.Items
                 ),
                 HandheldPrefab(
                     p => MeteorShowerHandheldPrefab = p,
-                    "meteor_shower_handheld.prefab",
-                    optional: true
+                    "gravity_remote.prefab"
                 ),
                 NetworkedPrefab(
                     p => MeteorPrefab = p,

@@ -94,6 +94,8 @@ namespace IssaPlugin.Items
             float interval = totalMeteors > 1 ? duration / totalMeteors : 0f;
             float spawnHeight = ModConfig.MeteorShower.SpawnHeight.Value;
             float spread = ModConfig.MeteorShower.TargetSpread.Value;
+            float maxAngleRad = Mathf.Clamp(ModConfig.MeteorShower.MaxApproachAngle.Value, 0f, 80f)
+                * Mathf.Deg2Rad;
 
             for (int i = 0; i < totalMeteors; i++)
             {
@@ -101,10 +103,14 @@ namespace IssaPlugin.Items
                     yield break;
 
                 Vector3 targetPos = PickTargetPosition(summoner, spread);
+
+                float angleRad = Random.Range(0f, maxAngleRad);
+                float azimuth = Random.Range(0f, 2f * Mathf.PI);
+                float horizontalOffset = spawnHeight * Mathf.Tan(angleRad);
                 Vector3 spawnPos = new Vector3(
-                    targetPos.x + Random.Range(-spread * 0.3f, spread * 0.3f),
+                    targetPos.x + Mathf.Cos(azimuth) * horizontalOffset,
                     targetPos.y + spawnHeight,
-                    targetPos.z + Random.Range(-spread * 0.3f, spread * 0.3f)
+                    targetPos.z + Mathf.Sin(azimuth) * horizontalOffset
                 );
 
                 SpawnOneMeteor(spawnPos, targetPos, summoner);
@@ -144,6 +150,7 @@ namespace IssaPlugin.Items
             var behaviour = meteorGo.AddComponent<MeteorBehaviour>();
             behaviour.TargetPosition = targetPos;
             behaviour.FallSpeed = ModConfig.MeteorShower.FallSpeed.Value;
+            behaviour.Acceleration = ModConfig.MeteorShower.Acceleration.Value;
             behaviour.ExplosionScale = ModConfig.MeteorShower.ExplosionScale.Value;
             behaviour.ExplosionVfxScale = ModConfig.MeteorShower.ExplosionVfxScale.Value;
             behaviour.MeteorScale = ModConfig.MeteorShower.MeteorScale.Value;

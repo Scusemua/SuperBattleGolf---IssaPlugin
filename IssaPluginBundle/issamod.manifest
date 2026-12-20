@@ -1,16 +1,16 @@
 ManifestFileVersion: 0
 UnityVersion: 6000.3.10f1
-CRC: 2440984240
+CRC: 2839731945
 Hashes:
   AssetFileHash:
     serializedVersion: 2
-    Hash: cc88f100f93c7b473e3d85c1a52459cf
+    Hash: 2cf633af5c63a9cba6c89caf62be02ef
   TypeTreeHash:
     serializedVersion: 2
     Hash: 5a8cce00eebcad12dd14cf3a32c3a8ad
   IncrementalBuildHash:
     serializedVersion: 2
-    Hash: e5cca3a03cc7be6f86b58c1a5b362207
+    Hash: 172861802a29d3b2ef5ab12c0a17358c
 HashAppended: 0
 ClassTypes:
 - Class: 1
@@ -194,6 +194,7 @@ Assets:
 - Assets/Assets/GolfBalls/golf_ball_isosphere.prefab
 - Assets/Assets/hair_dryer.prefab
 - Assets/Assets/gravity_remote_icon.png
+- Assets/Assets/meteor_shower_icon.png
 - Assets/Assets/rubixcube.prefab
 - Assets/Assets/teleporter_icon.png
 - Assets/Assets/orb_bomber_handheld.prefab
@@ -203,6 +204,7 @@ Assets:
 - Assets/Assets/posion_bottle.prefab
 - Assets/Assets/booby_trap_handheld.prefab
 - Assets/Assets/exploding_ball_icon.png
+- Assets/Assets/meteor.prefab
 - Assets/Assets/ac130_icon.png
 - Assets/Assets/poison_cloud_vfx.prefab
 - Assets/Assets/harrier_icon.png

@@ -21,6 +21,7 @@ namespace IssaPlugin.Items
 
         public Vector3 TargetPosition;
         public float FallSpeed = 80f;
+        public float Acceleration;
         public float ExplosionScale = 2f;
         public float ExplosionVfxScale = 1.5f;
         public float MeteorScale = 1f;
@@ -33,6 +34,7 @@ namespace IssaPlugin.Items
         private Vector3 _direction;
         private bool _detonated;
         private float _elapsed;
+        private float _currentSpeed;
 
         private static readonly RaycastHit[] _hitBuffer = new RaycastHit[8];
 
@@ -50,6 +52,8 @@ namespace IssaPlugin.Items
                 _rb = gameObject.AddComponent<Rigidbody>();
             _rb.isKinematic = true;
             _rb.useGravity = false;
+
+            _currentSpeed = FallSpeed;
 
             _direction = (TargetPosition - transform.position).normalized;
             if (_direction.sqrMagnitude < 0.001f)
@@ -70,7 +74,10 @@ namespace IssaPlugin.Items
                 return;
             }
 
-            Vector3 step = _direction * FallSpeed * Time.fixedDeltaTime;
+            if (Acceleration > 0f)
+                _currentSpeed += Acceleration * Time.fixedDeltaTime;
+
+            Vector3 step = _direction * _currentSpeed * Time.fixedDeltaTime;
             _rb.MovePosition(transform.position + step);
 
             int hitCount = Physics.RaycastNonAlloc(

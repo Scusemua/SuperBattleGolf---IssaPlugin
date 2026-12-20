@@ -13,10 +13,12 @@ namespace IssaPlugin
         public ConfigEntry<float> MeteorsPerSecond { get; private set; }
         public ConfigEntry<float> SpawnHeight { get; private set; }
         public ConfigEntry<float> FallSpeed { get; private set; }
+        public ConfigEntry<float> Acceleration { get; private set; }
         public ConfigEntry<float> MeteorScale { get; private set; }
         public ConfigEntry<float> TargetSpread { get; private set; }
         public ConfigEntry<float> ExplosionScale { get; private set; }
         public ConfigEntry<float> ExplosionVfxScale { get; private set; }
+        public ConfigEntry<float> MaxApproachAngle { get; private set; }
         public ConfigEntry<bool> ExcludeThrower { get; private set; }
 
         public MeteorShowerConfig(ConfigFile cfg, GlobalConfig global)
@@ -52,6 +54,12 @@ namespace IssaPlugin
                 100f,
                 "Speed (units/second) at which meteors travel toward their impact point."
             );
+            Acceleration = cfg.Bind(
+                Section,
+                "Acceleration",
+                50f,
+                "Acceleration (units/second²) applied to each meteor as it falls. 0 = constant speed."
+            );
             MeteorScale = cfg.Bind(
                 Section,
                 "MeteorScale",
@@ -75,6 +83,12 @@ namespace IssaPlugin
                 "ExplosionVfxScale",
                 1.5f,
                 "Uniform scale applied to the explosion VFX on each client."
+            );
+            MaxApproachAngle = cfg.Bind(
+                Section,
+                "MaxApproachAngle",
+                30f,
+                "Maximum angle (degrees) from vertical that meteors can approach. 0 = straight down, 60 = steep diagonal. Clamped to 0-80."
             );
             ExcludeThrower = cfg.Bind(
                 Section,
