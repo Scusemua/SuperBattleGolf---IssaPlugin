@@ -97,6 +97,8 @@ namespace IssaPlugin.Patches
                 __instance.gameObject.AddComponent<GloveNetworkBridge>();
             if (!__instance.GetComponent<LamborghiniNetworkBridge>())
                 __instance.gameObject.AddComponent<LamborghiniNetworkBridge>();
+            if (!__instance.GetComponent<MeteorShowerNetworkBridge>())
+                __instance.gameObject.AddComponent<MeteorShowerNetworkBridge>();
 
             IssaPluginPlugin.Log.LogDebug(
                 "[Network] Bridge components injected onto player object."

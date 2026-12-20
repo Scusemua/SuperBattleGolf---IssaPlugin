@@ -2154,6 +2154,41 @@ namespace IssaPlugin.Patches
                     LamborghiniNetworkBridge.ServerHandleTurboStop
                 );
             }
+
+            // ── Meteor Shower ────────────────────────────────────────────────────
+            Writer<MeteorShowerActivateMessage>.write =
+                MeteorShowerActivateMessageSerialization.WriteMeteorShowerActivateMessage;
+            Reader<MeteorShowerActivateMessage>.read =
+                MeteorShowerActivateMessageSerialization.ReadMeteorShowerActivateMessage;
+            if (NetworkServer.active)
+                NetworkServer.RegisterHandler<MeteorShowerActivateMessage>(
+                    (conn, msg) =>
+                        GetBridge<MeteorShowerNetworkBridge>(conn)?.ServerActivate()
+                );
+
+            Writer<MeteorImpactMessage>.write =
+                MeteorImpactMessageSerialization.WriteMeteorImpactMessage;
+            Reader<MeteorImpactMessage>.read =
+                MeteorImpactMessageSerialization.ReadMeteorImpactMessage;
+            NetworkClient.RegisterHandler<MeteorImpactMessage>(
+                MeteorShowerNetworkBridge.HandleMeteorImpact
+            );
+
+            Writer<MeteorShowerBeginClientMessage>.write =
+                MeteorShowerBeginClientMessageSerialization.WriteMeteorShowerBeginClientMessage;
+            Reader<MeteorShowerBeginClientMessage>.read =
+                MeteorShowerBeginClientMessageSerialization.ReadMeteorShowerBeginClientMessage;
+            NetworkClient.RegisterHandler<MeteorShowerBeginClientMessage>(
+                MeteorShowerNetworkBridge.HandleBeginClient
+            );
+
+            Writer<MeteorShowerEndClientMessage>.write =
+                MeteorShowerEndClientMessageSerialization.WriteMeteorShowerEndClientMessage;
+            Reader<MeteorShowerEndClientMessage>.read =
+                MeteorShowerEndClientMessageSerialization.ReadMeteorShowerEndClientMessage;
+            NetworkClient.RegisterHandler<MeteorShowerEndClientMessage>(
+                MeteorShowerNetworkBridge.HandleEndClient
+            );
         }
 
         public static void ResetRegistration() => _prefabsRegistered = false;
@@ -2199,6 +2234,8 @@ namespace IssaPlugin.Patches
             // Without this, NetworkServer.Spawn is visible only on the host.
             if (AssetLoader.OrbBomberPrefab != null)
                 RegisterPrefab(AssetLoader.OrbBomberPrefab);
+            if (AssetLoader.MeteorPrefab != null)
+                RegisterPrefab(AssetLoader.MeteorPrefab);
         }
 
         private static void RegisterPrefab(GameObject prefab)

@@ -59,6 +59,7 @@ namespace IssaPlugin
         public static MinigunConfig Minigun { get; private set; }
         public static OrbBomberConfig OrbBomber { get; private set; }
         public static LamborghiniConfig Lamborghini { get; private set; }
+        public static MeteorShowerConfig MeteorShower { get; private set; }
 
         public static void Initialize(ConfigFile cfg)
         {
@@ -113,6 +114,7 @@ namespace IssaPlugin
             Minigun = new MinigunConfig(cfg, Global);
             OrbBomber = new OrbBomberConfig(cfg, Global);
             Lamborghini = new LamborghiniConfig(cfg, Global);
+            MeteorShower = new MeteorShowerConfig(cfg, Global);
         }
 
         // ── Pass-through helper methods (from GlobalConfig) ───────────────────

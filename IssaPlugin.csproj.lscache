@@ -1,4 +1,4 @@
-version=2.3
+version=2.4
 
 # This file caches language service data to improve the performance of C# Dev Kit.
 # It is not intended for manual editing. It can safely be deleted and will be
@@ -80,6 +80,7 @@ Config/
  JetpackConfig.cs
  LamborghiniConfig.cs
  LowGravityConfig.cs
+ MeteorShowerConfig.cs
  MinigunConfig.cs
  ModConfig.cs
  MoonConfig.cs
@@ -276,6 +277,12 @@ Items/
   LowGravityItemDefinition.cs
   LowGravityMessages.cs
   LowGravityNetworkBridge.cs
+ MeteorShower/
+  MeteorBehaviour.cs
+  MeteorShowerItem.cs
+  MeteorShowerItemDefinition.cs
+  MeteorShowerMessages.cs
+  MeteorShowerNetworkBridge.cs
  Minigun/
   MinigunItem.cs
   MinigunItemDefinition.cs

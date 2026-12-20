@@ -81,6 +81,7 @@ namespace IssaPlugin.Items
         public static Sprite NightIcon { get; private set; }
         public static Sprite GrapplingHookIcon { get; private set; }
         public static Sprite UfoAbductionIcon { get; private set; }
+        public static Sprite MeteorShowerIcon { get; private set; }
 
         /// Falls back to DonutIcon at runtime if the asset is absent from the bundle.
         public static Sprite SuperDonutIcon { get; private set; }
@@ -167,6 +168,10 @@ namespace IssaPlugin.Items
 
         /// Visual model parented onto the golf cart to replace its mesh.
         public static GameObject LamborghiniPrefab { get; private set; }
+
+        // ── Meteor Shower ─────────────────────────────────────────────────────
+        public static GameObject MeteorShowerHandheldPrefab { get; private set; }
+        public static GameObject MeteorPrefab { get; private set; }
 
         // ── Explosive Golf Balls ──────────────────────────────────────────────
         /// Item icon for Explosive Golf Balls.
@@ -744,6 +749,22 @@ namespace IssaPlugin.Items
                     "rubixcube.prefab",
                     optional: true,
                     fallback: BuildShapeShifterHandheldFallback
+                ),
+                // ── Meteor Shower ─────────────────────────────────────────────
+                SpriteAsset(
+                    p => MeteorShowerIcon = p,
+                    "meteor_shower_icon.png",
+                    optional: true
+                ),
+                HandheldPrefab(
+                    p => MeteorShowerHandheldPrefab = p,
+                    "meteor_shower_handheld.prefab",
+                    optional: true
+                ),
+                NetworkedPrefab(
+                    p => MeteorPrefab = p,
+                    "meteor.prefab",
+                    0xE7E04001u
                 ),
                 // ── Explosive Golf Balls ──────────────────────────────────────
                 SpriteAsset(
