@@ -59,7 +59,8 @@ namespace IssaPlugin.Items
             if (_direction.sqrMagnitude < 0.001f)
                 _direction = Vector3.down;
 
-            transform.rotation = Quaternion.LookRotation(_direction);
+            transform.rotation = Quaternion.LookRotation(_direction)
+                * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f));
         }
 
         private void FixedUpdate()
