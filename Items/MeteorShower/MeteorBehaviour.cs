@@ -133,7 +133,17 @@ namespace IssaPlugin.Items
                 tempRocket.ServerInitialize(ThrowerInfo, null, ItemUseId);
                 NetworkServer.Spawn(tempRocket.gameObject, (NetworkConnectionToClient)null);
                 ExplosionScaler.Register(tempRocket, ExplosionScale);
+
+                bool immune = MeteorShowerNetworkBridge.ImmunePlayerGuids.Contains(
+                    ThrowerInfo.PlayerId.Guid
+                );
+                if (immune)
+                    MeteorShowerNetworkBridge.ImmuneExplosionIds.Add(ItemUseId);
+
                 ServerExplodeMethod?.Invoke(tempRocket, new object[] { pos });
+
+                if (immune)
+                    MeteorShowerNetworkBridge.ImmuneExplosionIds.Remove(ItemUseId);
             }
 
             NetworkServer.Destroy(gameObject);
