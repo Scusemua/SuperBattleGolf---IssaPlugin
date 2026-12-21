@@ -147,17 +147,22 @@ namespace IssaPlugin.Items
                 false
             );
 
+            float baseScale = ModConfig.MeteorShower.MeteorScale.Value;
+            float variance = ModConfig.MeteorShower.MeteorScaleVariance.Value;
+            float meteorScale = Mathf.Max(0.1f, Random.Range(baseScale - variance, baseScale + variance));
+            float scaleFactor = meteorScale / Mathf.Max(baseScale, 0.1f);
+
             var behaviour = meteorGo.AddComponent<MeteorBehaviour>();
             behaviour.TargetPosition = targetPos;
             behaviour.FallSpeed = ModConfig.MeteorShower.FallSpeed.Value;
             behaviour.Acceleration = ModConfig.MeteorShower.Acceleration.Value;
-            behaviour.ExplosionScale = ModConfig.MeteorShower.ExplosionScale.Value;
-            behaviour.ExplosionVfxScale = ModConfig.MeteorShower.ExplosionVfxScale.Value;
-            behaviour.MeteorScale = ModConfig.MeteorShower.MeteorScale.Value;
+            behaviour.ExplosionScale = ModConfig.MeteorShower.ExplosionScale.Value * scaleFactor;
+            behaviour.ExplosionVfxScale = ModConfig.MeteorShower.ExplosionVfxScale.Value * scaleFactor;
+            behaviour.MeteorScale = meteorScale;
             behaviour.ThrowerInfo = summoner;
             behaviour.ItemUseId = itemUseId;
 
-            meteorGo.transform.localScale = Vector3.one * behaviour.MeteorScale;
+            meteorGo.transform.localScale = Vector3.one * meteorScale;
 
             ServerAuthoritativeTransform.Apply(meteorGo, "MeteorShower");
             ItemHelper.SetLayerRecursive(meteorGo, GameManager.LayerSettings.ItemsLayer);
@@ -298,17 +303,9 @@ namespace IssaPlugin.Items
 
         public static void HandleMeteorImpact(MeteorImpactMessage msg)
         {
-            VfxManager.PlayPooledVfxLocalOnly(
-                VfxType.RocketLauncherRocketExplosion,
-                msg.Position,
-                Quaternion.identity,
-                Vector3.one * msg.ExplosionVfxScale
-            );
-
-            CameraModuleController.Shake(
-                GameManager.CameraGameplaySettings.RocketExplosionScreenshakeSettings,
-                msg.Position
-            );
+            // VFX and screen shake are already handled by the base game's OnExploded
+            // (default-scale) and by ExplosionPatches (scaled). This handler is kept
+            // for future client-side meteor-specific effects (e.g. a unique sound).
         }
 
         public static void HandleBeginClient(MeteorShowerBeginClientMessage msg)

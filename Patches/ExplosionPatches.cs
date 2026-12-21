@@ -7,27 +7,57 @@ using UnityEngine;
 
 namespace IssaPlugin.Patches
 {
-    /// Adds bonus explosion effects (bigger VFX, extra knockback, extended radius)
-    /// for custom-item rockets that have a scale != 1 registered in ExplosionScaler.
+    /// Scales the explosion hit radius, VFX, and knockback for custom-item rockets
+    /// that have a scale != 1 registered in ExplosionScaler.
     ///
-    /// The normal game explosion runs first at its default radius and force.
-    /// The Postfix then layers on additional effects proportional to the scale.
+    /// The Prefix temporarily inflates RocketExplosionRange so the base game's own
+    /// OverlapSphere (the real hit detection / HitWithItem pass) covers the scaled
+    /// radius. The Postfix restores the original value, broadcasts bigger VFX, and
+    /// adds bonus knockback force. ServerExplode is single-threaded on the server,
+    /// so the temporary mutation is safe.
     [HarmonyPatch]
     static class ServerExplodeScalePatch
     {
         static readonly Collider[] overlappingColliderBuffer = new Collider[100];
 
-        // Reused across explosions to avoid allocating a set per detonation. Explosions
-        // arrive in bursts (a stealth bomber run drops one every 0.75s, AC130 fires
-        // every 0.35s), so a fresh HashSet each time is steady GC pressure during
-        // exactly the moments the frame budget is tightest. ServerExplode is
-        // single-threaded on the server, so a shared instance is safe.
         static readonly HashSet<Rigidbody> processedBuffer = new HashSet<Rigidbody>();
+
+        private static readonly FieldInfo RocketExplosionRangeField =
+            typeof(ItemSettings).GetField(
+                "<RocketExplosionRange>k__BackingField",
+                BindingFlags.NonPublic | BindingFlags.Instance
+            );
+
+        private static float _savedRange;
+        private static bool _rangeOverridden;
 
         static MethodBase TargetMethod() => AccessTools.Method(typeof(Rocket), "ServerExplode");
 
+        static void Prefix(Rocket __instance)
+        {
+            _rangeOverridden = false;
+
+            float scale = ExplosionScaler.GetScale(__instance);
+            if (scale <= 0f || Mathf.Approximately(scale, 1f))
+                return;
+
+            if (RocketExplosionRangeField == null)
+                return;
+
+            var settings = GameManager.ItemSettings;
+            _savedRange = settings.RocketExplosionRange;
+            RocketExplosionRangeField.SetValue(settings, _savedRange * scale);
+            _rangeOverridden = true;
+        }
+
         static void Postfix(Rocket __instance, Vector3 worldPosition)
         {
+            if (_rangeOverridden)
+            {
+                RocketExplosionRangeField.SetValue(GameManager.ItemSettings, _savedRange);
+                _rangeOverridden = false;
+            }
+
             float scale = ExplosionScaler.GetScale(__instance);
             ExplosionScaler.Unregister(__instance);
 
@@ -42,15 +72,11 @@ namespace IssaPlugin.Patches
                     + $"baseRange={baseRange:F1}, scaledRange={scaledRange:F1}"
             );
 
-            // Broadcast the bigger VFX + screen-shake to all clients.
-            // PlayPooledVfxLocalOnly must be called on the client — calling it
-            // directly here (server-side) only renders on the host and never
-            // reaches remote clients.
             NetworkServer.SendToAll(
                 new ScaledExplosionVfxMessage { Position = worldPosition, Scale = scale }
             );
 
-            // Bonus knockback + extended radius hits (server-authoritative).
+            // Bonus knockback at the scaled radius.
             int layerMask = GameManager.LayerSettings.RocketHittablesMask;
             int hitCount = Physics.OverlapSphereNonAlloc(
                 worldPosition,

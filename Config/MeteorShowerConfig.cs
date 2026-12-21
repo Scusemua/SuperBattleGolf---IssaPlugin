@@ -15,6 +15,7 @@ namespace IssaPlugin
         public ConfigEntry<float> FallSpeed { get; private set; }
         public ConfigEntry<float> Acceleration { get; private set; }
         public ConfigEntry<float> MeteorScale { get; private set; }
+        public ConfigEntry<float> MeteorScaleVariance { get; private set; }
         public ConfigEntry<float> TargetSpread { get; private set; }
         public ConfigEntry<float> ExplosionScale { get; private set; }
         public ConfigEntry<float> ExplosionVfxScale { get; private set; }
@@ -66,6 +67,12 @@ namespace IssaPlugin
                 1.5f,
                 "Uniform scale multiplier for the meteor visual model."
             );
+            MeteorScaleVariance = cfg.Bind(
+                Section,
+                "MeteorScaleVariance",
+                0.5f,
+                "Random variance applied to each meteor's scale. Each meteor picks a scale between (MeteorScale - variance) and (MeteorScale + variance). Explosion radius and VFX scale proportionally. 0 = all meteors identical."
+            );
             TargetSpread = cfg.Bind(
                 Section,
                 "TargetSpread",
@@ -75,13 +82,13 @@ namespace IssaPlugin
             ExplosionScale = cfg.Bind(
                 "Explosions",
                 "MeteorShowerScale",
-                1.5f,
+                2.5f,
                 "Explosion scale multiplier for each meteor impact. Affects blast radius, knockback force, and VFX size."
             );
             ExplosionVfxScale = cfg.Bind(
                 Section,
                 "ExplosionVfxScale",
-                1.5f,
+                2.5f,
                 "Uniform scale applied to the explosion VFX on each client."
             );
             MaxApproachAngle = cfg.Bind(
