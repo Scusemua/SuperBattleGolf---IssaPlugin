@@ -13,8 +13,17 @@ namespace IssaPlugin.Items
         private readonly List<GameObject> _activeMeteors = new List<GameObject>();
         private bool _serverSessionActive;
         private Coroutine _serverRoutine;
+        private ulong _sessionThrowerGuid;
 
         private static int NextUseIndex() => MeteorShowerItem.NextUseIndex();
+
+        // ── Thrower immunity ──────────────────────────────────────────────────
+        // ItemUseIds of active meteor explosions whose thrower should be immune.
+        // Populated by MeteorBehaviour.Detonate, checked by MeteorHitImmunityPatch.
+        internal static readonly HashSet<ItemUseId> ImmuneExplosionIds = new HashSet<ItemUseId>();
+        // GUIDs of players who have an active ExcludeThrower meteor shower.
+        // Used by ExplosionPatches to skip bonus knockback on the thrower.
+        internal static readonly HashSet<ulong> ImmunePlayerGuids = new HashSet<ulong>();
 
         // ── Mirror lifecycle ──────────────────────────────────────────────────
 
@@ -53,11 +62,15 @@ namespace IssaPlugin.Items
 
             ItemHelper.ConsumeEquippedItem(inventory);
 
+            if (ModConfig.MeteorShower.ExcludeThrower.Value)
+                ImmunePlayerGuids.Add(inventory.PlayerInfo.PlayerId.Guid);
+
             float duration = ModConfig.MeteorShower.ShowerDuration.Value;
             float frequency = ModConfig.MeteorShower.MeteorsPerSecond.Value;
             int totalMeteors = Mathf.Max(1, Mathf.RoundToInt(duration * frequency));
 
             _serverSessionActive = true;
+            _sessionThrowerGuid = inventory.PlayerInfo.PlayerId.Guid;
             _serverRoutine = StartCoroutine(
                 ServerShowerRoutine(inventory.PlayerInfo, totalMeteors, duration)
             );
@@ -252,6 +265,7 @@ namespace IssaPlugin.Items
                 return;
 
             _serverSessionActive = false;
+            ImmunePlayerGuids.Remove(_sessionThrowerGuid);
 
             if (_serverRoutine != null)
             {
@@ -294,6 +308,7 @@ namespace IssaPlugin.Items
 
             _activeMeteors.Clear();
             _serverSessionActive = false;
+            ImmunePlayerGuids.Remove(_sessionThrowerGuid);
 
             if (connectionToClient != null)
                 connectionToClient.Send(new MeteorShowerEndClientMessage());

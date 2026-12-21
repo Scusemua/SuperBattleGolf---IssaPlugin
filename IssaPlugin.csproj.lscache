@@ -524,6 +524,7 @@ Patches/
  LockOnPatches.cs
  MatchSettingsSliderLimitPatches.cs
  MatchSetupRulesPatches.cs
+ MeteorHitImmunityPatch.cs
  MinigunPatches.cs
  NetworkBridgePatches.cs
  NetworkManagerPatches.cs

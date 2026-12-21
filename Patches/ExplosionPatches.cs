@@ -90,12 +90,28 @@ namespace IssaPlugin.Patches
             var processed = processedBuffer;
             processed.Clear();
 
+            var immuneGuids = Items.MeteorShowerNetworkBridge.ImmunePlayerGuids;
+            ulong launcherGuid = 0;
+            if (immuneGuids.Count > 0)
+            {
+                var launcher = __instance.Launcher;
+                if (launcher != null)
+                    launcherGuid = launcher.PlayerId.Guid;
+            }
+
             for (int i = 0; i < hitCount; i++)
             {
                 var col = overlappingColliderBuffer[i];
                 var rb = col.GetComponentInParent<Rigidbody>();
                 if (rb != null && processed.Add(rb))
                 {
+                    if (launcherGuid != 0 && immuneGuids.Contains(launcherGuid))
+                    {
+                        var pi = col.GetComponentInParent<PlayerInfo>();
+                        if (pi != null && pi.PlayerId.Guid == launcherGuid)
+                            continue;
+                    }
+
                     rb.AddExplosionForce(
                         bonusForce,
                         worldPosition,

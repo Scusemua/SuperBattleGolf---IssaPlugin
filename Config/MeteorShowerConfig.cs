@@ -101,7 +101,7 @@ namespace IssaPlugin
                 Section,
                 "ExcludeThrower",
                 true,
-                "If true, meteors will not target the player who activated the item."
+                "If true, meteors will not target the player who activated the item, and their explosions will not damage or knock back the thrower."
             );
         }
     }
