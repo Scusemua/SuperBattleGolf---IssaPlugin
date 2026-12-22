@@ -283,6 +283,7 @@ Items/
   MeteorShowerItemDefinition.cs
   MeteorShowerMessages.cs
   MeteorShowerNetworkBridge.cs
+  MeteorShowerSkyDimmer.cs
  Minigun/
   MinigunItem.cs
   MinigunItemDefinition.cs

@@ -82,14 +82,13 @@ namespace IssaPlugin.Items
                 senderNetId: netId
             );
 
-            if (connectionToClient != null)
-                connectionToClient.Send(
-                    new MeteorShowerBeginClientMessage
-                    {
-                        MeteorCount = totalMeteors,
-                        Duration = duration,
-                    }
-                );
+            NetworkServer.SendToAll(
+                new MeteorShowerBeginClientMessage
+                {
+                    MeteorCount = totalMeteors,
+                    Duration = duration,
+                }
+            );
 
             IssaPluginPlugin.Log.LogInfo(
                 $"[MeteorShower] Started: {totalMeteors} meteors over {duration:F1}s."
@@ -280,8 +279,7 @@ namespace IssaPlugin.Items
                 if (meteor != null)
                     NetworkServer.Destroy(meteor);
 
-            if (connectionToClient != null)
-                connectionToClient.Send(new MeteorShowerEndClientMessage());
+            NetworkServer.SendToAll(new MeteorShowerEndClientMessage());
 
             IssaPluginPlugin.Log.LogInfo("[MeteorShower] Server session ended.");
         }
@@ -292,7 +290,10 @@ namespace IssaPlugin.Items
                 ForceServerCleanup();
         }
 
-        public override void ClientHoleCleanup() { }
+        public override void ClientHoleCleanup()
+        {
+            MeteorShowerSkyDimmer.ForceRestore();
+        }
 
         private void ForceServerCleanup()
         {
@@ -310,8 +311,7 @@ namespace IssaPlugin.Items
             _serverSessionActive = false;
             ImmunePlayerGuids.Remove(_sessionThrowerGuid);
 
-            if (connectionToClient != null)
-                connectionToClient.Send(new MeteorShowerEndClientMessage());
+            NetworkServer.SendToAll(new MeteorShowerEndClientMessage());
         }
 
         // ── Static client message handlers ────────────────────────────────────
@@ -328,11 +328,13 @@ namespace IssaPlugin.Items
             IssaPluginPlugin.Log.LogInfo(
                 $"[MeteorShower] Shower started — {msg.MeteorCount} meteor(s) over {msg.Duration:F1}s."
             );
+            MeteorShowerSkyDimmer.Begin(IssaPluginPlugin.Instance, msg.Duration);
         }
 
         public static void HandleEndClient(MeteorShowerEndClientMessage msg)
         {
             IssaPluginPlugin.Log.LogInfo("[MeteorShower] Shower ended.");
+            MeteorShowerSkyDimmer.End();
         }
     }
 }

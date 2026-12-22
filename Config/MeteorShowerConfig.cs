@@ -20,6 +20,7 @@ namespace IssaPlugin
         public ConfigEntry<float> ExplosionScale { get; private set; }
         public ConfigEntry<float> ExplosionVfxScale { get; private set; }
         public ConfigEntry<float> MaxApproachAngle { get; private set; }
+        public ConfigEntry<float> SkyDimStrength { get; private set; }
         public ConfigEntry<bool> ExcludeThrower { get; private set; }
 
         public MeteorShowerConfig(ConfigFile cfg, GlobalConfig global)
@@ -96,6 +97,12 @@ namespace IssaPlugin
                 "MaxApproachAngle",
                 30f,
                 "Maximum angle (degrees) from vertical that meteors can approach. 0 = straight down, 60 = steep diagonal. Clamped to 0-80."
+            );
+            SkyDimStrength = cfg.Bind(
+                Section,
+                "SkyDimStrength",
+                0.3f,
+                "How much the sky dims during the meteor shower (0 = no dimming, 1 = full darkness). Affects ambient light, reflection, and sun intensity on all clients."
             );
             ExcludeThrower = cfg.Bind(
                 Section,
