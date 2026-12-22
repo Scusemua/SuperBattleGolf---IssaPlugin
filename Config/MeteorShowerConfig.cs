@@ -101,8 +101,11 @@ namespace IssaPlugin
             SkyDimStrength = cfg.Bind(
                 Section,
                 "SkyDimStrength",
-                0.3f,
-                "How much the sky dims during the meteor shower (0 = no dimming, 1 = full darkness). Affects ambient light, reflection, and sun intensity on all clients."
+                1.0f,
+                new ConfigDescription(
+                    "How much the sky dims during the meteor shower (0 = no dimming, 1 = pretty dark-ish). Affects ambient light, reflection, and sun intensity on all clients.",
+                    new AcceptableValueRange<float>(0f, 1f)
+                )
             );
             ExcludeThrower = cfg.Bind(
                 Section,
